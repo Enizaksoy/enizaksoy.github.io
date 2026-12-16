@@ -7,96 +7,82 @@
 <meta name="description" content="Active/active hub redundancy under Versa Concerto without PBF: two regions with inverted hub priority plus a shared spoke-group community, verified on live devices.">
 <style>
   :root{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;
-    --font-display:"Bahnschrift","DIN Alternate","Arial Narrow","Haettenschweiler",sans-serif;
-    --font-body:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;
-    --font-mono:"Cascadia Code",Consolas,"SF Mono","JetBrains Mono",ui-monospace,monospace;
-    color-scheme: light;
+    --paper:#FFFFFF; --raised:#F4F5F7; --ink:#172B4D; --soft:#5E6C84; --line:#DFE1E6;
+    --accent:#0052CC; --accent-ink:#0052CC; --code:#F4F5F7; --warn-bg:#FFFAE6; --info-bg:#DEEBFF; --ok-bg:#E3FCEF;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+    /* names used by page-specific rules of the old template */
+    --font-mono:var(--mono); --font-body:var(--sans); --font-display:var(--sans); --slate:#5E6C84; --ink-soft:#5E6C84;
+    --teal:#0052CC; --teal-ink:#0052CC; --copper:#974F0C; --line-strong:#C1C7D0; --paper-raised:#F4F5F7;
   }
-  
-  :root[data-theme="dark"]{
-    --paper:#0B0E12; --paper-raised:#141A20; --ink:#E7EAED; --ink-soft:#AEB7BF;
-    --line:#262E36; --line-strong:#384049; --teal:#2FC7B6; --teal-ink:#7FE0D3;
-    --copper:#E2984F; --slate:#8B96A1; --warn-bg:#2A2015; --ok-bg:#122019; --info-bg:#121A24;}
-  :root[data-theme="light"]{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
-    font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
-  header.top{border-bottom:1px solid var(--line);background:var(--paper-raised)}
-  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .brand{font-family:var(--font-display);font-size:22px;letter-spacing:.5px;color:var(--ink);text-decoration:none}
-  .brand b{color:var(--teal)}
-  header.top nav a{font-family:var(--font-display);font-size:15px;letter-spacing:.4px;color:var(--ink-soft);
-    text-decoration:none;margin-left:20px}
-  header.top nav a:hover{color:var(--teal)}
-  .hero{border-bottom:1px solid var(--line);padding:46px 0 30px}
-  .kicker{font-family:var(--font-mono);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--copper)}
-  h1{font-family:var(--font-display);font-weight:700;font-size:40px;line-height:1.08;margin:.28em 0 .18em;letter-spacing:.3px}
-  .lede{font-size:19px;color:var(--ink-soft);margin:.4em 0 0}
-  .meta{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:16px}
-  article{padding:34px 0 60px}
-  h2{font-family:var(--font-display);font-size:26px;letter-spacing:.3px;margin:1.7em 0 .3em;
-    padding-bottom:.18em;border-bottom:2px solid var(--teal)}
-  h3{font-family:var(--font-display);font-size:19px;letter-spacing:.3px;margin:1.3em 0 .2em;color:var(--ink)}
-  p{margin:.6em 0}
-  a{color:var(--teal-ink)}
-  code{font-family:var(--font-mono);font-size:.86em;background:rgba(128,128,128,.14);padding:.08em .35em;border-radius:4px}
-  pre{font-family:var(--font-mono);font-size:13.5px;line-height:1.5;background:var(--paper-raised);
-    border:1px solid var(--line);border-left:3px solid var(--slate);border-radius:6px;
-    padding:14px 16px;overflow-x:auto;margin:1em 0}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  a{color:var(--accent-ink)}
+  header.top{border-bottom:1px solid var(--line);background:var(--raised)}
+  header.top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+  .brand b{color:#0B7A6F}
+  header.top nav a{font-size:14px;color:var(--soft);text-decoration:none;margin-left:18px}
+  header.top nav a:hover{color:var(--accent)}
+  .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+  /* sidebar */
+  .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;border-right:1px solid var(--line)}
+  .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+  .side a{display:block;padding:4px 12px 4px 10px;color:var(--soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+  .side a.l3{padding-left:24px;font-size:12.5px}
+  .side a:hover{color:var(--ink);background:var(--raised)}
+  .side a.on{color:#0052CC;border-left-color:#0052CC;background:#E9F2FF;font-weight:600}
+  /* main */
+  main{padding:30px 0 70px;min-width:0}
+  .crumb{font-size:12.5px;color:var(--soft);letter-spacing:.02em}
+  h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 .6em;max-width:900px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 22px}
+  .meta span{font-size:12px;background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--soft)}
+  h2{font-size:22px;margin:2em 0 .5em;font-weight:600;color:#172B4D}
+  h3{font-size:17px;margin:1.5em 0 .4em;font-weight:600;color:#172B4D}
+  p,ul,ol{max-width:900px}
+  p{margin:.55em 0}
+  ul,ol{padding-left:1.4em;margin:.5em 0} li{margin:.2em 0}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:3px}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--code);border:1px solid var(--line);
+      border-radius:4px;padding:12px 14px;overflow-x:auto;margin:.8em 0}
   pre code{background:none;padding:0;font-size:inherit}
-  pre b{color:var(--copper);font-weight:700}
-  pre i{color:var(--teal-ink);font-style:normal;font-weight:700}
-  table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
-  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
-  th{background:var(--teal);color:#fff;font-family:var(--font-display);font-weight:600;letter-spacing:.3px}
-  tr:nth-child(even) td{background:rgba(128,128,128,.06)}
-  .call{border-radius:6px;padding:13px 16px;margin:1.2em 0;font-size:15.5px;border-left:4px solid}
-  .call b{font-family:var(--font-display);letter-spacing:.3px}
-  .warn{background:var(--warn-bg);border-color:var(--copper)}
-  .ok{background:var(--ok-bg);border-color:var(--teal)}
-  .info{background:var(--info-bg);border-color:#4a83b8}
-  .toc{font-size:15px;background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:1.4em 0}
-  .toc b{font-family:var(--font-display);letter-spacing:.3px}
-  .toc a{display:inline-block;margin:2px 14px 2px 0;color:var(--ink-soft);text-decoration:none}
-  .toc a:hover{color:var(--teal)}
-  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--slate);font-family:var(--font-mono);font-size:12.5px}
-  .disc{font-family:var(--font-mono);font-size:12px;color:var(--slate);margin-top:8px}
-  @media (max-width:600px){h1{font-size:30px}body{font-size:17px}header.top nav a{margin-left:12px}}
-  figure{margin:1.5em 0}
-  figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px;background:#fff;padding:6px}
-  figcaption{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:9px;line-height:1.55}
+  pre b{color:#BF2600} pre i{color:var(--accent-ink);font-style:normal;font-weight:700}
+  table{border-collapse:collapse;margin:1em 0;font-size:14px;width:100%}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--raised);font-weight:600;color:#172B4D}
+  .call{border-radius:4px;padding:11px 14px;margin:1em 0;font-size:14.5px;border-left:4px solid;max-width:900px}
+  .warn{background:var(--warn-bg);border-color:#FF991F} .info{background:var(--info-bg);border-color:#0052CC} .ok{background:var(--ok-bg);border-color:#00875A}
+  figure{margin:1.2em 0}
+  figure img,.shot img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;cursor:zoom-in}
+  .shot{margin:.5em 0 1.1em}
+  figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+  details{margin:.8em 0;border:1px solid var(--line);border-radius:4px;background:var(--raised)}
+  details>summary{cursor:pointer;padding:7px 12px;font-size:13.5px;color:var(--accent-ink);font-weight:600}
+  details[open]>summary{border-bottom:1px solid var(--line)}
+  details>pre{margin:0;border:0;border-radius:0}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--soft);font-size:12.5px}
+  footer .disc{margin-top:6px}
+  /* zoom */
+  #zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+  #zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+  @media (max-width:980px){.page{grid-template-columns:1fr;gap:0}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:16px 0}h1{font-size:25px}}
+
+  /* page-specific rules kept from the original */
   .verdict{font-family:var(--font-display);letter-spacing:.3px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="bar">
   <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
   <nav><a href="https://enizaksoy.github.io/#deep-dives">Deep Dives</a><a href="https://enizaksoy.github.io/">Home</a></nav>
 </div></header>
 
-<div class="hero"><div class="wrap">
-  <div class="kicker">Versa Concerto &middot; SD-WAN Topology</div>
-  <h1>Region vs Spoke Group</h1>
-  <p class="lede">Active/active hub redundancy under Concerto &mdash; two hubs carrying branch traffic simultaneously, each able to absorb the other, with direct branch-to-branch preserved and no policy-based forwarding anywhere.</p>
-  <div class="meta">2026-08-21 &middot; Concerto 12.2.2 &middot; VOS 22.1.4 &middot; live CLI + REST evidence</div>
-</div></div>
+<div class="page"><nav class="side"><div class="lbl">On this page</div><a class="l2" href="#question">1. The question</a><a class="l2" href="#answers">2. Answers</a><a class="l2" href="#topology">3. Lab topology</a><a class="l2" href="#regions">4. Region configuration &mdash; hub priority</a><a class="l2" href="#dimensions">5. Two independent dimensions</a><a class="l2" href="#evidence">6. Evidence from the live devices</a><a class="l3" href="#6-1-nbsp-default-route-mdash-the-active-active-proof">6.1 &nbsp;Default route &mdash; the active/active proof</a><a class="l3" href="#6-2-nbsp-sla-paths-mdash-q3-answered">6.2 &nbsp;SLA paths &mdash; Q3 answered</a><a class="l3" href="#6-3-nbsp-cross-region-spoke-to-spoke-is-direct-not-hairpinne">6.3 &nbsp;Cross-region spoke-to-spoke is DIRECT, not hairpinned</a><a class="l3" href="#6-4-nbsp-the-bgp-communities">6.4 &nbsp;The BGP communities</a><a class="l2" href="#why">7. Why the region boundary does not block it</a><a class="l2" href="#build">8. How to build it</a><a class="l3" href="#8-1-nbsp-the-master-profile-fields">8.1 &nbsp;The master profile fields</a><a class="l2" href="#compare">9. Comparison with the alternatives</a><a class="l2" href="#nottested">10. What was not tested</a><a class="l3" href="#10-1-nbsp-commands-used">10.1 &nbsp;Commands used</a></nav><main><div class="crumb">Versa Concerto &middot; SD-WAN Topology</div><h1>Region vs Spoke Group</h1><p class="lede">Active/active hub redundancy under Concerto &mdash; two hubs carrying branch traffic simultaneously, each able to absorb the other, with direct branch-to-branch preserved and no policy-based forwarding anywhere.</p><div class="meta"><span>2026-08-21 &middot; Concerto 12.2.2 &middot; VOS 22.1.4 &middot; live CLI + REST evidence</span></div>
 
-<article><div class="wrap">
-
-  <div class="toc"><b>On this page</b><br>
-    <a href="#question">1. The question</a><a href="#answers">2. Answers</a>
-    <a href="#topology">3. Lab topology</a><a href="#regions">4. Region configuration</a>
-    <a href="#dimensions">5. Two independent dimensions &#9733;</a><a href="#evidence">6. Evidence from live devices</a>
-    <a href="#why">7. Why the region boundary does not block it</a><a href="#build">8. How to build it</a>
-    <a href="#compare">9. Comparison with alternatives</a><a href="#nottested">10. What was not tested</a>
-  </div>
+  
 
   <div class="call info"><b>Labelling convention:</b> unlabelled statements are read verbatim from live device output or from the Concerto REST API. <b>[Inference]</b> marks an interpretation derived from that evidence rather than from vendor documentation. Section 10 lists what was deliberately <em>not</em> tested.</div>
 
@@ -170,7 +156,7 @@
 
   <h2 id="evidence">6. Evidence from the live devices</h2>
 
-  <h3>6.1 &nbsp;Default route &mdash; the active/active proof</h3>
+  <h3 id="6-1-nbsp-default-route-mdash-the-active-active-proof">6.1 &nbsp;Default route &mdash; the active/active proof</h3>
   <p>This is the single most important output in the write-up. Each spoke receives <code>0.0.0.0/0</code> from <b>all six hubs</b>; only its own region's priority-1 pair is marked active (<code>+</code>).</p>
   <p><b>Spoke-1-HA1</b> &nbsp;(Region_1_US)</p>
   <pre><code>admin@Spoke-1-HA1-cli&gt; show route routing-instance TEST-100-Enterprise | nomore
@@ -198,7 +184,7 @@ BGP   N/A    0.0.0.0/0          172.25.0.5    00:15:40  Hub-1-Region-1
 BGP   N/A    0.0.0.0/0          172.25.0.7    00:15:40  Hub-2-Region-1</code></pre>
   <div class="call warn"><b>Read this carefully.</b> Spoke-1 exits via Hub-1/Hub-2. Spoke-3 exits via Hub-3/Hub-4. <b>Both hub pairs are carrying production traffic at the same time</b> &mdash; that is active/active. The non-preferred defaults are already installed in the RIB, dormant. Failover is a best-path recompute on the branch &mdash; not a policy fallback, and not a control-plane round trip through the backup hub.</div>
 
-  <h3>6.2 &nbsp;SLA paths &mdash; Q3 answered</h3>
+  <h3 id="6-2-nbsp-sla-paths-mdash-q3-answered">6.2 &nbsp;SLA paths &mdash; Q3 answered</h3>
   <p>Q3 asked whether region membership limits which hubs a branch can reach. It does not. Columns trimmed for legibility; one representative <em>up</em> path shown per remote site.</p>
   <pre><code>admin@Spoke-1-HA1-cli&gt; show orgs org TEST-100 sd-wan sla-monitor status | tab | nomore
 
@@ -222,7 +208,7 @@ HANDLE    NAME             CLASS  LINK       WAN LINK  MTU   STATE          STAT
 6820868   Spoke-1-HA2      fc_ef  INET-1     INET-1    1500  suspend-retry  <i>up</i></code></pre>
   <div class="call info"><b>Why <code>suspend</code> / <code>suspend-retry</code> matters.</b> These are dormant on-demand tunnels &mdash; no traffic is flowing over them, yet they are still listed as candidate paths. Presence in this table therefore does <em>not</em> require active traffic. If a spoke-to-spoke path is absent from the list, it is because the peer is not a candidate at all.</div>
 
-  <h3>6.3 &nbsp;Cross-region spoke-to-spoke is DIRECT, not hairpinned</h3>
+  <h3 id="6-3-nbsp-cross-region-spoke-to-spoke-is-direct-not-hairpinne">6.3 &nbsp;Cross-region spoke-to-spoke is DIRECT, not hairpinned</h3>
   <p>The obvious risk of splitting one region into two is that branch-to-branch traffic starts transiting a hub &mdash; which would defeat the purpose of spreading hub load. It does not happen here. From Spoke-1 (Region 1), reaching the Region-2 branches:</p>
   <pre><code>BGP   N/A   <b>+172.17.111.0/24</b>    172.25.0.21   00:10:10  <b>Spoke-3</b>          &lt;- DIRECT
 BGP   N/A   <b>+172.17.112.0/24</b>    172.25.0.23   00:10:09  <b>Spoke-4</b>          &lt;- DIRECT
@@ -232,7 +218,7 @@ BGP   N/A    172.17.111.0/24    172.25.0.25   00:22:57  Hub-5-Region-3
 BGP   N/A    172.17.111.0/24    172.25.0.5    00:22:55  Hub-1-Region-1</code></pre>
   <p>The <b>active</b> route to each Region-2 branch is the branch itself. The hub paths are installed as fallbacks. This is exactly the behaviour a Director spoke group produces.</p>
 
-  <h3>6.4 &nbsp;The BGP communities</h3>
+  <h3 id="6-4-nbsp-the-bgp-communities">6.4 &nbsp;The BGP communities</h3>
   <p>Outbound stamping policy on each branch &mdash; where the two dimensions become visible side by side.</p>
   <p><b>Spoke-1-HA1</b> &nbsp;(Region_1_US)</p>
   <pre><code>show configuration routing-instances TEST-100-Control-VR protocols bgp 11 \
@@ -285,7 +271,7 @@ Import-From-Hubs-Policy term Accept-Local-Region-Versa-Rts
   </table>
   <div class="call warn"><b>The one thing not to get wrong.</b> Step 4 is what preserves direct branch-to-branch across the split. If the two profiles carry <em>different</em> <code>spokeGroupCommunities</code> values, hub priority still works perfectly &mdash; but branch-to-branch traffic between the two halves will hairpin through a hub. Keep the value identical.</div>
 
-  <h3>8.1 &nbsp;The master profile fields</h3>
+  <h3 id="8-1-nbsp-the-master-profile-fields">8.1 &nbsp;The master profile fields</h3>
   <p>Read from <code>GET /portalapi/v1/tenants/{tenant}/profiles/basic/{federatedPath}/deep</code>. Both spoke profiles carry an identical rule:</p>
   <pre><code>"Enterprise-VPN": {
     "topology"                      : "Full Mesh",
@@ -317,7 +303,7 @@ Import-From-Hubs-Policy term Accept-Local-Region-Versa-Rts
     <li><b>Scale.</b> Two regions and four branches. No conclusion is offered about behaviour with many regions or hub counts beyond six.</li>
   </ul>
 
-  <h3>10.1 &nbsp;Commands used</h3>
+  <h3 id="10-1-nbsp-commands-used">10.1 &nbsp;Commands used</h3>
   <pre><code>show route routing-instance &lt;ORG&gt;-Enterprise | nomore
 show orgs org &lt;ORG&gt; sd-wan sla-monitor status | tab | nomore
 show interfaces brief | tab
@@ -331,12 +317,23 @@ GET /portalapi/v1/tenants/{tenant}/profiles/basic/{federatedPath}/deep</code></p
 
   <div class="call ok"><b>Summary.</b> Q1 is <b>no</b> &mdash; hub priority is region-level only. Q2 is <b>yes</b>, and is verified working. Q3 is <b>yes</b> &mdash; region sets preference, not reachability; every branch reaches every hub. And splitting branches across two regions does <em>not</em> cost direct spoke-to-spoke, provided both master profiles carry the same spoke-group community. Active/active hub redundancy is achievable with plain routing. <b>PBF is not required.</b></div>
 
-</div></article>
-
-<footer><div class="wrap">
+<footer><div>
   Field notes &middot; Eniz Aksoy &middot; <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
   <div class="disc">Lab notes for education. All hostnames, IPs, tenant identifiers and credentials are generic lab placeholders &mdash; substitute your own environment's values.</div>
-</div></footer>
+</div></footer></main></div>
+
+
 <script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<div id="zoom"><img alt=""></div>
+<script>
+const links=[...document.querySelectorAll('.side a')];
+const heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+function spy(){let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});
+ links.forEach((a,k)=>a.classList.toggle('on',k===i));}
+addEventListener('scroll',spy,{passive:true});spy();
+const z=document.getElementById('zoom');
+document.querySelectorAll('main img').forEach(im=>im.onclick=()=>{z.firstElementChild.src=im.src;z.style.display='flex'});
+z.onclick=()=>z.style.display='none';
+</script>
 </body>
 </html>

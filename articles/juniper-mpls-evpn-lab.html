@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Juniper MPLS/EVPN Lab - IS-IS, LDP, MPLS, iBGP VPNv4+EVPN, BFD, VRF, LACP - Cisco-to-Juniper Migration on Juniper vMX 23.2 CML">
-    <title>Juniper MPLS/EVPN Lab - SP Migration | Eniz Aksoy</title>
-    <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juniper MPLS/EVPN Lab - SP Migration | Eniz Aksoy</title>
+
+<style>
         :root {
             --bg-dark: #1a1a2e;
             --bg-card: #16213e;
@@ -257,87 +257,128 @@
         .verif-tab-content { display: none; background: #1c2128; border: 1px solid var(--border); border-radius: 0 8px 8px 8px; padding: 20px; }
         .verif-tab-content.active { display: block; }
     </style>
+<style id="linerate-layout">
+/* LineRate wiki-style layout, applied over a legacy article's own CSS */
+:root{
+  --lr-ink:#172B4D; --lr-soft:#5E6C84; --lr-line:#DFE1E6; --lr-raised:#F4F5F7; --lr-blue:#0052CC;
+  --lr-sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --lr-mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+  /* legacy variables mapped to the wiki palette */
+  --bg:#FFFFFF; --bg-alt:#F4F5F7; --bg-color:#FFFFFF; --bg-secondary:#F4F5F7; --bg-dark:#FFFFFF; --bg-card:#FFFFFF; --card-bg:#FFFFFF;
+  --bg-code:#F4F5F7; --code-bg:#F4F5F7; --code-text:#172B4D;
+  --text:#172B4D; --text-color:#172B4D; --text-primary:#172B4D; --text-light:#5E6C84; --text-secondary:#5E6C84;
+  --border:#DFE1E6; --border-color:#DFE1E6;
+  --primary:#0052CC; --primary-color:#0052CC; --primary-dark:#0747A6; --secondary:#0747A6; --secondary-color:#0747A6;
+  --accent:#0052CC; --accent-color:#0052CC; --accent-blue:#0052CC; --accent-green:#006644; --accent-orange:#974F0C;
+  --accent-purple:#5243AA; --accent-red:#BF2600; --info:#0052CC; --success:#006644; --success-color:#006644;
+  --warning:#974F0C; --warning-color:#974F0C; --danger:#BF2600; --sidebar-width:0px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body.lr{margin:0!important;padding:0!important;background:#fff!important;color:var(--lr-ink)!important;
+  font-family:var(--lr-sans)!important;font-size:16px!important;line-height:1.6!important;display:block!important}
+.lr a{color:var(--lr-blue)}
+.lr-top{border-bottom:1px solid var(--lr-line);background:var(--lr-raised)}
+.lr-top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.lr-top .brand{font-weight:700;font-size:19px;color:var(--lr-ink);text-decoration:none;font-family:var(--lr-sans)}
+.lr-top .brand b{color:#0B7A6F}
+.lr-top nav a{font-size:14px;color:var(--lr-soft);text-decoration:none;margin-left:18px;font-family:var(--lr-sans)}
+.lr-top nav a:hover{color:var(--lr-blue)}
+.lr .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+.lr .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;
+  border-right:1px solid var(--lr-line);background:none;width:auto;left:auto;height:auto;transform:none}
+.lr .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lr-soft);margin:0 0 10px}
+.lr .side a{display:block;padding:4px 12px 4px 10px;color:var(--lr-soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+.lr .side a.l3{padding-left:24px;font-size:12.5px}
+.lr .side a:hover{color:var(--lr-ink);background:var(--lr-raised)}
+.lr .side a.on{color:var(--lr-blue);border-left-color:var(--lr-blue);background:#E9F2FF;font-weight:600}
+.lr-main{padding:30px 0 70px;min-width:0;margin:0!important;max-width:none!important}
+.lr .crumb{font-size:12.5px;color:var(--lr-soft)}
+.lr h1.lr-h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700;color:var(--lr-ink);background:none;-webkit-text-fill-color:currentColor}
+.lr .lede{font-size:17px;color:var(--lr-soft);margin:0 0 1.2em;max-width:900px}
+/* neutralise old wrappers */
+.lr-body .container,.lr-body .main-content,.lr-body .content,.lr-body main,.lr-body article{max-width:none!important;margin:0!important;padding:0!important;
+  background:none!important;box-shadow:none!important;border:0!important;width:auto!important}
+.lr-body section{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+.lr-body .section-panel{display:block!important;animation:none!important}
+.lr-body .card{background:#fff!important;border:1px solid var(--lr-line)!important;box-shadow:none!important;border-radius:4px!important}
+/* typography */
+.lr-body,.lr-body p,.lr-body li,.lr-body td{color:var(--lr-ink)}
+.lr-body h2{font-size:22px!important;margin:2em 0 .5em!important;font-weight:600!important;color:var(--lr-ink)!important;
+  background:none!important;-webkit-text-fill-color:currentColor!important;border:0!important;padding:0!important;font-family:var(--lr-sans)!important}
+.lr-body h3{font-size:17px!important;margin:1.5em 0 .4em!important;font-weight:600!important;color:var(--lr-ink)!important;
+  background:none!important;-webkit-text-fill-color:currentColor!important;border:0!important;padding:0!important;font-family:var(--lr-sans)!important}
+.lr-body h4{color:var(--lr-ink)!important;font-family:var(--lr-sans)!important}
+.lr-body h2::before,.lr-body h2::after,.lr-body h3::before{display:none!important}
+.lr-body p,.lr-body ul,.lr-body ol{max-width:900px}
+/* code: light, like the wiki */
+.lr-body pre,.lr-body .diagram,.lr-body .topology,.lr-body .topology-ascii,.lr-body .code-block{
+  font-family:var(--lr-mono)!important;font-size:13px!important;line-height:1.5!important;background:var(--lr-raised)!important;
+  color:var(--lr-ink)!important;border:1px solid var(--lr-line)!important;border-radius:4px!important;box-shadow:none!important;
+  padding:12px 14px!important;overflow-x:auto!important;white-space:pre!important}
+.lr-body pre code,.lr-body .diagram code{background:none!important;color:inherit!important;padding:0!important}
+.lr-body code{font-family:var(--lr-mono);font-size:.88em;background:var(--lr-raised);color:var(--lr-ink);padding:.1em .35em;border-radius:3px}
+/* syntax classes of the old pages, darkened for a light background */
+.lr-body .cmd,.lr-body .code-keyword,.lr-body .keyword{color:#0747A6!important}
+.lr-body .ip,.lr-body .t-ip{color:#006644!important}
+.lr-body .comment,.lr-body .code-comment{color:#6B778C!important}
+.lr-body .highlight,.lr-body .hl{color:#974F0C!important;background:none!important}
+.lr-body .highlight-green{color:#006644!important;background:#E3FCEF!important}
+.lr-body .highlight-red{color:#BF2600!important;background:#FFEBE6!important}
+.lr-body [class^="t-"],.lr-body [class*=" t-"]{color:#172B4D}
+/* tables */
+.lr-body table{border-collapse:collapse!important;font-size:14px!important;background:#fff!important;box-shadow:none!important;border-radius:0!important}
+.lr-body th{background:var(--lr-raised)!important;color:var(--lr-ink)!important;font-weight:600!important;border:1px solid var(--lr-line)!important}
+.lr-body td{border:1px solid var(--lr-line)!important;background:#fff!important;color:var(--lr-ink)!important}
+.lr-body .table-wrapper{box-shadow:none!important;border:0!important;background:none!important}
+/* boxes */
+.lr-body .info-box,.lr-body .alert,.lr-body .key-takeaway,.lr-body .flow-box,.lr-body .comparison-box{background:#DEEBFF!important;color:var(--lr-ink)!important;
+  border:0!important;border-left:4px solid #0052CC!important;border-radius:4px!important;box-shadow:none!important}
+.lr-body .info-box *,.lr-body .alert *,.lr-body .key-takeaway *{color:var(--lr-ink)}
+.lr-body .info-box.warning,.lr-body .alert-warning,.lr-body .status-warn{background:#FFFAE6!important;border-left-color:#FF991F!important}
+.lr-body .info-box.success,.lr-body .alert-success,.lr-body .status-ok{background:#E3FCEF!important;border-left-color:#00875A!important}
+.lr-body .info-box.danger,.lr-body .alert-danger{background:#FFEBE6!important;border-left-color:#DE350B!important}
+.lr-body .stat-card{background:#fff!important;border:1px solid var(--lr-line)!important;box-shadow:none!important;color:var(--lr-ink)!important}
+.lr-body .stat-card .value{color:#0052CC!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.lr-body .stat-card .label{color:var(--lr-soft)!important}
+.lr-body .badge{background:var(--lr-raised)!important;color:var(--lr-soft)!important;border:1px solid var(--lr-line)!important}
+.lr-body .tab,.lr-body .verif-tab{background:var(--lr-raised)!important;color:var(--lr-ink)!important;border:1px solid var(--lr-line)!important}
+.lr-body .tab.active,.lr-body .verif-tab.active{background:#fff!important;color:#0052CC!important;border-bottom-color:#fff!important}
+.lr-body .tab-content,.lr-body .verif-tab-content{background:#fff!important;border:1px solid var(--lr-line)!important}
+.lr-body .step-num{background:#0052CC!important;color:#fff!important}
+.lr-body img{max-width:100%;height:auto;cursor:zoom-in}
+.lr-foot{border-top:1px solid var(--lr-line);margin-top:40px;padding:20px 0;color:var(--lr-soft);font-size:12.5px;background:none}
+.lr-foot .disc{margin-top:6px}
+#lr-zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:24px}
+#lr-zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+@media (max-width:980px){.lr .page{grid-template-columns:1fr;gap:0}.lr .side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--lr-line);padding:16px 0}.lr h1.lr-h1{font-size:25px}}
+</style>
 </head>
-<body>
+<body class="lr">
+<header class="lr-top"><div class="bar">
+  <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
+  <nav><a href="https://enizaksoy.github.io/#deep-dives">Deep Dives</a><a href="https://enizaksoy.github.io/#field-labs">Field Labs</a><a href="https://enizaksoy.github.io/">Home</a></nav>
+</div></header>
+<div class="page">
+<nav class="side"><div class="lbl">On this page</div><a class="l2" href="#what-this-lab-demonstrates">What This Lab Demonstrates</a><a class="l2" href="#packet-flow-ce-to-ce-via-mpls-core">Packet Flow: CE to CE via MPLS Core</a><a class="l2" href="#lab-topology">Lab Topology</a><a class="l2" href="#ip-addressing">IP Addressing</a><a class="l2" href="#is-is-underlay-igp-2">IS-IS Underlay IGP</a><a class="l2" href="#ldp-label-distribution-protocol">LDP Label Distribution Protocol</a><a class="l2" href="#mpls-multiprotocol-label-switching">MPLS Multiprotocol Label Switching</a><a class="l2" href="#bgp-vpnv4-evpn-2">BGP VPNv4 + EVPN</a><a class="l2" href="#vrf-virtual-routing-and-forwarding">VRF Virtual Routing and Forwarding</a><a class="l2" href="#l2-evpn-services">L2 EVPN Services</a><a class="l2" href="#pe-ce-ebgp">PE-CE eBGP</a><a class="l2" href="#bfd-bidirectional-forwarding-detection">BFD Bidirectional Forwarding Detection</a><a class="l2" href="#lacp-link-aggregation-control-protocol">LACP Link Aggregation Control Protocol</a><a class="l2" href="#full-router-configurations">Full Router Configurations</a><a class="l2" href="#verification-commands-7">Verification Commands</a><a class="l2" href="#node-inventory">Node Inventory</a></nav>
+<main class="lr-main">
+<div class="crumb">IS-IS · LDP · MPLS · BGP VPNv4 · EVPN · VRF · BFD</div>
+<h1 class="lr-h1">Juniper MPLS/EVPN Lab</h1>
+<p class="lede">Cisco-to-Juniper Migration Lab IS-IS, LDP, MPLS, iBGP VPNv4+EVPN, BFD, VRF Juniper vMX 23.2 on CML | AS 65000</p>
+<div class="lr-body">
 
-<button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
 
-<nav class="sidebar">
-    <div class="sidebar-header">
-        <h1>Juniper MPLS/EVPN Lab</h1>
-        <div class="subtitle">Cisco-to-Juniper Migration Lab<br>IS-IS, LDP, MPLS, iBGP VPNv4+EVPN, BFD, VRF<br>Juniper vMX 23.2 on CML | AS 65000</div>
-        <div class="lab-badges">
-            <span class="lab-badge">IS-IS</span>
-            <span class="lab-badge">LDP</span>
-            <span class="lab-badge">MPLS</span>
-            <span class="lab-badge">BGP VPNv4</span>
-            <span class="lab-badge">EVPN</span>
-            <span class="lab-badge">VRF</span>
-            <span class="lab-badge">BFD</span>
-            <span class="lab-badge">LACP</span>
-            <span class="lab-badge">Juniper vMX 23.2</span>
-        </div>
-    </div>
-    <div class="sidebar-nav">
-        <div class="nav-section-label">Overview</div>
-        <a onclick="showSection('overview')" class="active" data-section="overview">Network Overview</a>
-        <a onclick="showSection('topology')" data-section="topology">Lab Topology</a>
-        <a onclick="showSection('addressing')" data-section="addressing">IP Addressing</a>
 
-        <div class="nav-section-label">Protocols</div>
-        <a onclick="showSection('isis')" data-section="isis">IS-IS - Underlay IGP</a>
-        <a onclick="showSection('isis')" data-section="isis" class="indent">IS-IS Level 2</a>
-        <a onclick="showSection('isis')" data-section="isis" class="indent">Lab Configuration</a>
 
-        <a onclick="showSection('ldp')" data-section="ldp">LDP - Label Distribution</a>
-        <a onclick="showSection('ldp')" data-section="ldp" class="indent">IGP Synchronization</a>
-        <a onclick="showSection('ldp')" data-section="ldp" class="indent">Lab Configuration</a>
 
-        <a onclick="showSection('mpls')" data-section="mpls">MPLS - Label Switching</a>
-        <a onclick="showSection('mpls')" data-section="mpls" class="indent">Label Stack</a>
-        <a onclick="showSection('mpls')" data-section="mpls" class="indent">Label Operations</a>
-
-        <a onclick="showSection('bgp')" data-section="bgp">BGP VPNv4 + EVPN</a>
-        <a onclick="showSection('bgp')" data-section="bgp" class="indent">iBGP Full Mesh</a>
-        <a onclick="showSection('bgp')" data-section="bgp" class="indent">Lab Configuration</a>
-
-        <a onclick="showSection('vrf')" data-section="vrf">VRF - Virtual Routing</a>
-        <a onclick="showSection('vrf')" data-section="vrf" class="indent">Production VRFs</a>
-        <a onclick="showSection('vrf')" data-section="vrf" class="indent">Lab VRFs</a>
-        <a onclick="showSection('vrf')" data-section="vrf" class="indent">RD &amp; RT Explained</a>
-
-        <a onclick="showSection('l2evpn')" data-section="l2evpn">L2 EVPN Services</a>
-        <a onclick="showSection('l2evpn')" data-section="l2evpn" class="indent">EVPN200-220</a>
-        <a onclick="showSection('pece')" data-section="pece">PE-CE BGP</a>
-        <a onclick="showSection('pece')" data-section="pece" class="indent">eBGP per VRF</a>
-
-        <a onclick="showSection('bfd')" data-section="bfd">BFD - Failure Detection</a>
-        <a onclick="showSection('bfd')" data-section="bfd" class="indent">IS-IS BFD</a>
-        <a onclick="showSection('bfd')" data-section="bfd" class="indent">BGP BFD</a>
-
-        <a onclick="showSection('lacp')" data-section="lacp">LACP - Link Aggregation</a>
-        <a onclick="showSection('lacp')" data-section="lacp" class="indent">AE Bundle Design</a>
-        <a onclick="showSection('lacp')" data-section="lacp" class="indent">Verification</a>
-
-        <div class="nav-section-label">Lab Details</div>
-        <a onclick="showSection('configs')" data-section="configs">Router Configurations</a>
-        <a onclick="showSection('verification')" data-section="verification">Verification Commands</a>
-        <a onclick="showSection('inventory')" data-section="inventory">Node Inventory</a>
-    </div>
-    <div class="sidebar-footer">
-        <a href="../index.html">&larr; Back to Portfolio</a><br>
-        Eniz Aksoy | CCIE #23970
-    </div>
-</nav>
 
 <main class="content-area">
 
 <!-- ==================== OVERVIEW ==================== -->
 <div class="section-panel active" id="section-overview">
-    <h1>Juniper MPLS/EVPN Lab - Cisco-to-Juniper Migration</h1>
-    <p class="subtitle">IS-IS, LDP, MPLS, iBGP VPNv4+EVPN, BFD, VRF - Juniper vMX 23.2 on CML</p>
+    
+    
 
-    <h2>What This Lab Demonstrates</h2>
+    <h2 id="what-this-lab-demonstrates">What This Lab Demonstrates</h2>
     <p>This lab replicates a <strong>service provider production network</strong> being migrated from Cisco IOS-XR to Juniper vMX. It consists of <strong>8 vMX routers</strong> (4 P core + 4 PE edge) connected via full-mesh LAG bundles with LACP, running the complete MPLS/VPN protocol stack required for mobile operator services.</p>
 
     <div class="info-box">
@@ -353,32 +394,32 @@
 
     <div class="grid">
         <div class="card">
-            <h3><span class="badge badge-isis">IS-IS</span> Underlay IGP</h3>
+            <h3 id="is-is-underlay-igp"><span class="badge badge-isis">IS-IS</span> Underlay IGP</h3>
             <p>IS-IS Level 2 with wide metrics provides IP reachability between all P and PE router loopbacks. Point-to-point on all ae interfaces with BFD liveness detection (300ms x3).</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-ldp">LDP</span> Label Distribution</h3>
+            <h3 id="ldp-label-distribution"><span class="badge badge-ldp">LDP</span> Label Distribution</h3>
             <p>LDP with IGP synchronization (holddown 30s) automatically assigns and distributes MPLS labels for all IS-IS-learned prefixes. Creates the Label Switched Paths (LSPs) through the core.</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-mpls">MPLS</span> Label Switching</h3>
+            <h3 id="mpls-label-switching"><span class="badge badge-mpls">MPLS</span> Label Switching</h3>
             <p>MPLS forwards packets based on labels instead of IP lookups. The transport label (from LDP) gets packets across the core; the VPN label (from BGP) identifies the VRF at the egress PE.</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-bgp">BGP</span> VPNv4 + EVPN</h3>
+            <h3 id="bgp-vpnv4-evpn"><span class="badge badge-bgp">BGP</span> VPNv4 + EVPN</h3>
             <p>iBGP full mesh (AS 65000) with two address families: <code>inet-vpn unicast</code> (VPNv4) for L3VPN services and <code>evpn signaling</code> for EVPN. BFD 1000ms x3 on all sessions.</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-vrf">VRF</span> Service Isolation</h3>
+            <h3 id="vrf-service-isolation"><span class="badge badge-vrf">VRF</span> Service Isolation</h3>
             <p>40 VRF instances on each PE router: 20 production VRFs (CHU, HSS, NAT, INTERNET, etc.) and 20 lab VRFs (VRF10-VRF29). dot1q sub-interfaces on ge-0/0/6 and ge-0/0/7.</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-bfd">BFD</span> + <span class="badge badge-lacp">LACP</span></h3>
+            <h3 id="bfd-lacp"><span class="badge badge-bfd">BFD</span> + <span class="badge badge-lacp">LACP</span></h3>
             <p>BFD provides sub-second failure detection on IS-IS (300ms) and BGP (1000ms). LACP active mode on all 16 ae bundles with 2 member links each for link-level redundancy.</p>
         </div>
     </div>
 
-    <h2>Packet Flow: CE to CE via MPLS Core</h2>
+    <h2 id="packet-flow-ce-to-ce-via-mpls-core">Packet Flow: CE to CE via MPLS Core</h2>
     <div class="info-box">
         <p><strong>End-to-end packet flow through the MPLS/VPN network:</strong></p>
         <ol>
@@ -408,7 +449,7 @@
 
 <!-- ==================== TOPOLOGY ==================== -->
 <div class="section-panel" id="section-topology">
-    <h2>Lab Topology</h2>
+    <h2 id="lab-topology">Lab Topology</h2>
     <div style="text-align:center; margin: 20px 0; padding: 20px; background: #fff; border-radius: 12px;">
         <img src="juniper_mpls_evpn_topology.png" alt="Lab Topology Diagram" style="max-width:100%; height:auto; border-radius: 8px;" onerror="this.parentElement.innerHTML='<p style=color:#666>Topology image not found. Open juniper_mpls_evpn_topology.drawio in draw.io to view.</p>'">
     </div>
@@ -431,7 +472,7 @@
   <span class="t-link">All ae bundles: 2x GE with LACP active | IS-IS L2 + LDP + MPLS | iBGP full-mesh VPNv4+EVPN (AS 65000)</span>
   <span class="t-link">VRFs on PE1-PE4 | BFD on IS-IS (300ms) and BGP (1000ms) | Root password: Elma12743</span></div>
 
-    <h3>Device Roles</h3>
+    <h3 id="device-roles">Device Roles</h3>
     <table>
         <tr><th>Device</th><th>Role</th><th>Loopback</th><th>Mgmt IP</th><th>AE Bundles</th><th>Description</th></tr>
         <tr><td>P1</td><td><span class="badge badge-p">P Core</span></td><td class="ip">10.255.0.1</td><td>192.168.245.22</td><td>5 (ae0-ae4)</td><td>Core transit, MPLS LSR</td></tr>
@@ -451,11 +492,11 @@
 
 <!-- ==================== ADDRESSING ==================== -->
 <div class="section-panel" id="section-addressing">
-    <h2>IP Addressing</h2>
+    <h2 id="ip-addressing">IP Addressing</h2>
 
     <div class="grid">
         <div class="card">
-            <h3>Loopback Addresses (lo0.0)</h3>
+            <h3 id="loopback-addresses-lo0-0">Loopback Addresses (lo0.0)</h3>
             <table>
                 <tr><th>Router</th><th>Loopback</th><th>Role</th><th>Mgmt IP</th><th>AE Count</th></tr>
                 <tr><td>P1</td><td class="ip">10.255.0.1/32</td><td><span class="badge badge-p">Core</span></td><td>192.168.245.22</td><td>5</td></tr>
@@ -469,7 +510,7 @@
             </table>
         </div>
         <div class="card">
-            <h3>P2P Link Addressing</h3>
+            <h3 id="p2p-link-addressing">P2P Link Addressing</h3>
             <p>Convention: <code>10.0.AB.0/30</code> where A,B = router numbers (.1 = lower, .2 = higher)</p>
             <table>
                 <tr><th>Link (ae)</th><th>Subnet</th><th>Side A</th><th>Side B</th></tr>
@@ -494,7 +535,7 @@
     </div>
 
     <div class="card">
-        <h3>AE Bundle Map</h3>
+        <h3 id="ae-bundle-map">AE Bundle Map</h3>
         <table>
             <tr><th>Router</th><th>ae0</th><th>ae1</th><th>ae2</th><th>ae3</th><th>ae4</th></tr>
             <tr><td><strong>P1</strong></td><td>P2 (ge0,1)</td><td>PE1 (ge2,3)</td><td>PE2 (ge4,5)</td><td>P3 (ge6,7)</td><td>P4 (ge8,9)</td></tr>
@@ -512,7 +553,7 @@
     </div>
 
     <div class="card">
-        <h3>ISO NET Addresses (IS-IS)</h3>
+        <h3 id="iso-net-addresses-is-is">ISO NET Addresses (IS-IS)</h3>
         <p>Convention: <code>49.0001.{padded-loopback}.00</code></p>
         <table>
             <tr><th>Router</th><th>Loopback</th><th>ISO NET</th></tr>
@@ -530,9 +571,9 @@
 
 <!-- ==================== IS-IS ==================== -->
 <div class="section-panel" id="section-isis">
-    <h2><span class="badge badge-isis">IS-IS</span> Underlay IGP</h2>
+    <h2 id="is-is-underlay-igp-2"><span class="badge badge-isis">IS-IS</span> Underlay IGP</h2>
 
-    <h3>What is IS-IS?</h3>
+    <h3 id="what-is-is-is">What is IS-IS?</h3>
     <p><strong>Intermediate System to Intermediate System (IS-IS)</strong> is a link-state routing protocol that operates directly over Layer 2 (not over IP like OSPF). It uses ISO CLNS addressing and is the preferred IGP in large service provider networks due to its stability, scalability, and protocol-independent nature.</p>
 
     <div class="info-box">
@@ -546,7 +587,7 @@
         </ul>
     </div>
 
-    <h3>IS-IS Level 2 with Wide Metrics</h3>
+    <h3 id="is-is-level-2-with-wide-metrics">IS-IS Level 2 with Wide Metrics</h3>
     <div class="grid">
         <div class="card">
             <h4>Level 2 Only</h4>
@@ -566,7 +607,7 @@
         </div>
     </div>
 
-    <h3>ISO NET Addressing</h3>
+    <h3 id="iso-net-addressing">ISO NET Addressing</h3>
     <div class="info-box">
         <strong>ISO NET format:</strong> <code>49.0001.{system-id}.00</code><br>
         <ul style="margin-top:8px">
@@ -577,7 +618,7 @@
         </ul>
     </div>
 
-    <h3>How IS-IS is Configured</h3>
+    <h3 id="how-is-is-is-configured">How IS-IS is Configured</h3>
     <p>Example from <strong>P1</strong> - all ae interfaces + loopback:</p>
 
     <span class="config-label isis">IS-IS - P1</span>
@@ -619,7 +660,7 @@
     }
 }</pre>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands">Verification Commands</h3>
     <pre><span class="cmd">show isis adjacency</span>            <span class="comment">/* Verify adjacencies - all should be "Up" */</span>
 <span class="cmd">show isis interface</span>             <span class="comment">/* Check interface participation and metrics */</span>
 <span class="cmd">show isis database</span>              <span class="comment">/* View the LSDB */</span>
@@ -629,9 +670,9 @@
 
 <!-- ==================== LDP ==================== -->
 <div class="section-panel" id="section-ldp">
-    <h2><span class="badge badge-ldp">LDP</span> Label Distribution Protocol</h2>
+    <h2 id="ldp-label-distribution-protocol"><span class="badge badge-ldp">LDP</span> Label Distribution Protocol</h2>
 
-    <h3>What is LDP?</h3>
+    <h3 id="what-is-ldp">What is LDP?</h3>
     <p><strong>Label Distribution Protocol (LDP)</strong> automatically creates MPLS label bindings for IP prefixes learned from the IGP (IS-IS in our case). It allows routers to agree on which label to use for forwarding packets toward a destination, building the Label Switched Paths (LSPs) through the core.</p>
 
     <div class="info-box">
@@ -639,14 +680,14 @@
         Think of labels as "express lane numbers" on a highway. Instead of reading the full destination address at every intersection (IP lookup), each router just reads the lane number (label) and forwards the packet. LDP is how routers agree on which lane number to use for each destination.
     </div>
 
-    <h3>LDP with IGP Synchronization</h3>
+    <h3 id="ldp-with-igp-synchronization">LDP with IGP Synchronization</h3>
     <div class="card">
         <h4>Why IGP Sync Matters</h4>
         <p>Without IGP synchronization, there's a dangerous window after IS-IS converges but before LDP has established label bindings. During this window, traffic could be black-holed: IS-IS says "send traffic this way" but LDP hasn't yet assigned labels for that path.</p>
         <p><strong>IGP sync with holddown 30s</strong> tells IS-IS to advertise a maximum metric (overload) on an interface until LDP has converged on that interface (or until the holddown timer expires). This prevents traffic from being sent down a path without labels.</p>
     </div>
 
-    <h3>How LDP is Configured</h3>
+    <h3 id="how-ldp-is-configured">How LDP is Configured</h3>
     <p>LDP is enabled on every ae interface with IGP synchronization. Example from <strong>P1</strong>:</p>
 
     <span class="config-label ldp">LDP - P1</span>
@@ -663,7 +704,7 @@
     }
 }</pre>
 
-    <h3>Three Things Required for LDP</h3>
+    <h3 id="three-things-required-for-ldp">Three Things Required for LDP</h3>
     <div class="grid">
         <div class="card">
             <h4>1. <code>family mpls</code> on interface</h4>
@@ -679,7 +720,7 @@
         </div>
     </div>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-2">Verification Commands</h3>
     <pre><span class="cmd">show ldp neighbor</span>          <span class="comment">/* LDP neighbors discovered via Hello */</span>
 <span class="cmd">show ldp session</span>            <span class="comment">/* TCP sessions - should show "Operational" */</span>
 <span class="cmd">show ldp interface</span>          <span class="comment">/* Interfaces running LDP */</span>
@@ -689,9 +730,9 @@
 
 <!-- ==================== MPLS ==================== -->
 <div class="section-panel" id="section-mpls">
-    <h2><span class="badge badge-mpls">MPLS</span> Multiprotocol Label Switching</h2>
+    <h2 id="mpls-multiprotocol-label-switching"><span class="badge badge-mpls">MPLS</span> Multiprotocol Label Switching</h2>
 
-    <h3>What is MPLS?</h3>
+    <h3 id="what-is-mpls">What is MPLS?</h3>
     <p><strong>Multiprotocol Label Switching (MPLS)</strong> is a forwarding mechanism that uses short labels (instead of long IP addresses) to make forwarding decisions. It sits between Layer 2 and Layer 3 - sometimes called "Layer 2.5".</p>
 
     <div class="info-box">
@@ -704,7 +745,7 @@
         </ul>
     </div>
 
-    <h3>MPLS Configuration</h3>
+    <h3 id="mpls-configuration">MPLS Configuration</h3>
     <p>MPLS must be enabled on every ae interface. Example from <strong>P1</strong>:</p>
 
     <span class="config-label mpls">MPLS - P1</span>
@@ -718,7 +759,7 @@
     }
 }</pre>
 
-    <h3>The MPLS Label Stack in L3VPN</h3>
+    <h3 id="the-mpls-label-stack-in-l3vpn">The MPLS Label Stack in L3VPN</h3>
     <p>A VPN packet carries <strong>two labels</strong> through the core:</p>
 
     <div class="card">
@@ -741,7 +782,7 @@
   S=1 means "bottom of stack" (last label)</pre>
     </div>
 
-    <h3>Label Operations Per Hop</h3>
+    <h3 id="label-operations-per-hop">Label Operations Per Hop</h3>
     <table>
         <tr><th>Hop</th><th>Router</th><th>Action</th><th>Labels on Packet</th></tr>
         <tr><td>1</td><td>Ingress PE</td><td>PUSH transport + VPN label</td><td>[Transport][VPN][IP]</td></tr>
@@ -757,9 +798,9 @@
 
 <!-- ==================== BGP ==================== -->
 <div class="section-panel" id="section-bgp">
-    <h2><span class="badge badge-bgp">BGP</span> VPNv4 + <span class="badge badge-evpn">EVPN</span></h2>
+    <h2 id="bgp-vpnv4-evpn-2"><span class="badge badge-bgp">BGP</span> VPNv4 + <span class="badge badge-evpn">EVPN</span></h2>
 
-    <h3>Why BGP for VPN?</h3>
+    <h3 id="why-bgp-for-vpn">Why BGP for VPN?</h3>
     <p><strong>BGP (Border Gateway Protocol)</strong> is used in this lab as the <strong>VPN route distribution mechanism</strong>. We use two address families:</p>
     <ul>
         <li><code>inet-vpn unicast</code> (VPNv4) - carries L3VPN customer routes between PE routers</li>
@@ -777,7 +818,7 @@
         </ul>
     </div>
 
-    <h3>iBGP Full Mesh (AS 65000)</h3>
+    <h3 id="ibgp-full-mesh-as-65000">iBGP Full Mesh (AS 65000)</h3>
     <p>All 8 routers form an <strong>iBGP full mesh</strong>. Every router peers with every other router (7 peers each). In production, Route Reflectors would be used, but the full mesh works for this lab size.</p>
 
     <table>
@@ -796,7 +837,7 @@
         <strong>Why full mesh?</strong> iBGP does not re-advertise routes learned from another iBGP peer. So every router needs to hear routes directly from the originator. With Route Reflectors, the RR breaks this rule and re-advertises on behalf of its clients. For 8 routers, full mesh = 28 sessions total.
     </div>
 
-    <h3>BGP Configuration</h3>
+    <h3 id="bgp-configuration">BGP Configuration</h3>
     <p>Example from <strong>PE1</strong> (edge router with VRFs):</p>
 
     <span class="config-label bgp">BGP - PE1</span>
@@ -832,7 +873,7 @@ routing-options {
     autonomous-system <span class="highlight">65000</span>;                  <span class="comment">/* All routers in same AS */</span>
 }</pre>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-3">Verification Commands</h3>
     <pre><span class="cmd">show bgp summary</span>                    <span class="comment">/* Peer states - all should be "Establ" */</span>
 <span class="cmd">show bgp neighbor 10.255.0.7</span>        <span class="comment">/* Detailed peer info with PE3 */</span>
 <span class="cmd">show route table bgp.l3vpn.0</span>        <span class="comment">/* All VPNv4 routes received via BGP */</span>
@@ -841,16 +882,16 @@ routing-options {
 
 <!-- ==================== VRF ==================== -->
 <div class="section-panel" id="section-vrf">
-    <h2><span class="badge badge-vrf">VRF</span> Virtual Routing and Forwarding</h2>
+    <h2 id="vrf-virtual-routing-and-forwarding"><span class="badge badge-vrf">VRF</span> Virtual Routing and Forwarding</h2>
 
-    <h3>What is VRF?</h3>
+    <h3 id="what-is-vrf">What is VRF?</h3>
     <p><strong>VRF (Virtual Routing and Forwarding)</strong> creates isolated routing tables within a single router. Each VRF has its own RIB and FIB. In Junos, VRFs are configured as <code>routing-instances</code> with <code>instance-type vrf</code>.</p>
 
     <div class="info-box">
         <strong>In this lab:</strong> Each PE router has <strong>40 VRFs</strong> - 20 production VRFs representing real SP services, and 20 lab VRFs (VRF10-VRF29) for testing. All VRFs use dot1q sub-interfaces on ge-0/0/6 and ge-0/0/7.
     </div>
 
-    <h3>Production VRFs (20)</h3>
+    <h3 id="production-vrfs-20">Production VRFs (20)</h3>
     <p>These VRFs represent actual service provider network services:</p>
     <table>
         <tr><th>VRF Name</th><th>Service</th><th>VRF Name</th><th>Service</th></tr>
@@ -866,7 +907,7 @@ routing-options {
         <tr><td><strong>VF</strong></td><td>SP Global</td><td><strong>INTERMEDIA</strong></td><td>Intermediate Services</td></tr>
     </table>
 
-    <h3>Lab VRFs (20)</h3>
+    <h3 id="lab-vrfs-20">Lab VRFs (20)</h3>
     <p>Simulated VRFs for testing with sequential VLAN and RT numbering:</p>
     <table>
         <tr><th>VRF</th><th>VLAN</th><th>RT</th><th>VRF</th><th>VLAN</th><th>RT</th></tr>
@@ -882,7 +923,7 @@ routing-options {
         <tr><td>VRF19</td><td>19</td><td>19:19</td><td>VRF29</td><td>29</td><td>29:29</td></tr>
     </table>
 
-    <h3>RD and RT Explained</h3>
+    <h3 id="rd-and-rt-explained">RD and RT Explained</h3>
     <div class="grid">
         <div class="card">
             <h4>Route Distinguisher (RD)</h4>
@@ -905,13 +946,13 @@ vrf-target target:<span class="highlight">10:10</span>
         </div>
     </div>
 
-    <h3>vrf-table-label</h3>
+    <h3 id="vrf-table-label">vrf-table-label</h3>
     <div class="info-box">
         <strong>What is vrf-table-label?</strong><br>
         In Junos, <code>vrf-table-label</code> allocates a single MPLS label per VRF (per-table label) instead of a label per prefix (per-prefix label). This is more scalable when you have many prefixes in a VRF. The label maps directly to the VRF routing table on the egress PE.
     </div>
 
-    <h3>VRF Configuration Example</h3>
+    <h3 id="vrf-configuration-example">VRF Configuration Example</h3>
     <p>Lab VRF with dot1q sub-interfaces on <strong>PE1</strong>:</p>
 
     <span class="config-label vrf">VRF - PE1 (Lab VRF10)</span>
@@ -937,7 +978,7 @@ routing-instances {
     }
 }</pre>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-4">Verification Commands</h3>
     <pre><span class="cmd">show route instance</span>                     <span class="comment">/* List all VRF instances */</span>
 <span class="cmd">show route instance VRF10</span>               <span class="comment">/* VRF instance details */</span>
 <span class="cmd">show route table VRF10.inet.0</span>           <span class="comment">/* Routes inside VRF10 */</span>
@@ -947,10 +988,10 @@ routing-instances {
 
 <!-- ==================== L2 EVPN ==================== -->
 <div class="section-panel" id="section-l2evpn">
-    <h2>L2 EVPN Services</h2>
+    <h2 id="l2-evpn-services">L2 EVPN Services</h2>
     <p>21 EVPN instances (EVPN200-EVPN220) configured on all PE routers. VLAN 200-220 on ge-0/0/6 and ge-0/0/7 with <code>encapsulation vlan-bridge</code>. MPLS transport with BGP EVPN signaling (family evpn already configured in iBGP).</p>
 
-    <h3>EVPN Instance Design</h3>
+    <h3 id="evpn-instance-design">EVPN Instance Design</h3>
     <table>
         <tr><th>Parameter</th><th>Value</th></tr>
         <tr><td>Instance Type</td><td><code>evpn</code></td></tr>
@@ -964,7 +1005,7 @@ routing-instances {
         <tr><td>Signaling</td><td>BGP EVPN (Type-3 IMET routes)</td></tr>
     </table>
 
-    <h3>CE L2 EVPN Addressing (172.20.x.y/24)</h3>
+    <h3 id="ce-l2-evpn-addressing-172-20-x-y-24">CE L2 EVPN Addressing (172.20.x.y/24)</h3>
     <table>
         <tr><th>CE</th><th>1st Interface</th><th>VRF</th><th>IP (.y)</th><th>2nd Interface</th><th>VRF</th><th>IP (.y)</th></tr>
         <tr><td>CSR-1</td><td>Gi1.{200-220}</td><td>EVPN{vlan}</td><td>.1</td><td>Gi2.{200-220}</td><td>EVPN{vlan}-2</td><td>.11</td></tr>
@@ -973,7 +1014,7 @@ routing-instances {
         <tr><td>VOS-2</td><td>ge0.{200-220}</td><td>EVPN{vlan}</td><td>.4</td><td>ge1.{200-220}</td><td>EVPN{vlan}-2</td><td>.14</td></tr>
     </table>
 
-    <h3>PE Configuration Example</h3>
+    <h3 id="pe-configuration-example">PE Configuration Example</h3>
     <pre><code>set interfaces ge-0/0/6 flexible-vlan-tagging
 set interfaces ge-0/0/6 encapsulation flexible-ethernet-services
 set interfaces ge-0/0/6 unit 200 encapsulation vlan-bridge
@@ -990,10 +1031,10 @@ set routing-instances EVPN200 protocols evpn</code></pre>
 
 <!-- ==================== PE-CE BGP ==================== -->
 <div class="section-panel" id="section-pece">
-    <h2>PE-CE eBGP</h2>
+    <h2 id="pe-ce-ebgp">PE-CE eBGP</h2>
     <p>Each PE has <strong>40 eBGP sessions</strong> (20 VRFs &times; 2 CE neighbors). Total: <strong>160 PE-CE eBGP sessions</strong> across 4 PEs. All sessions verified <span style="color:var(--accent-green)">Established</span>.</p>
 
-    <h3>CE AS Assignments</h3>
+    <h3 id="ce-as-assignments">CE AS Assignments</h3>
     <table>
         <tr><th>CE</th><th>AS Number</th><th>Type</th><th>Connected PEs</th><th>Interface</th></tr>
         <tr><td>CSR-1</td><td>AS 65101</td><td>Cisco IOS-XE</td><td>PE1 + PE2</td><td>via ge-0/0/6</td></tr>
@@ -1002,7 +1043,7 @@ set routing-instances EVPN200 protocols evpn</code></pre>
         <tr><td>VOS-2</td><td>AS 65104</td><td>Juniper vMX</td><td>PE3 + PE4</td><td>via ge-0/0/7</td></tr>
     </table>
 
-    <h3>PE-CE IP Addressing per VRF</h3>
+    <h3 id="pe-ce-ip-addressing-per-vrf">PE-CE IP Addressing per VRF</h3>
     <table>
         <tr><th>PE</th><th>PE IP (ge6)</th><th>CSR CE IP</th><th>PE IP (ge7)</th><th>VOS CE IP</th></tr>
         <tr><td>PE1</td><td>10.{vlan}.1.1/30</td><td>10.{vlan}.1.2/30</td><td>10.{vlan}.1.5/30</td><td>10.{vlan}.1.6/30</td></tr>
@@ -1011,7 +1052,7 @@ set routing-instances EVPN200 protocols evpn</code></pre>
         <tr><td>PE4</td><td>10.{vlan}.4.1/30</td><td>10.{vlan}.4.2/30</td><td>10.{vlan}.4.5/30</td><td>10.{vlan}.4.6/30</td></tr>
     </table>
 
-    <h3>PE Configuration Example (VRF10)</h3>
+    <h3 id="pe-configuration-example-vrf10">PE Configuration Example (VRF10)</h3>
     <pre><code>set routing-instances VRF10 protocols bgp group CE-CSR type external
 set routing-instances VRF10 protocols bgp group CE-CSR family inet unicast
 set routing-instances VRF10 protocols bgp group CE-CSR peer-as 65101
@@ -1022,7 +1063,7 @@ set routing-instances VRF10 protocols bgp group CE-VOS family inet unicast
 set routing-instances VRF10 protocols bgp group CE-VOS peer-as 65103
 set routing-instances VRF10 protocols bgp group CE-VOS neighbor 10.10.1.6</code></pre>
 
-    <h3>BGP Session Status</h3>
+    <h3 id="bgp-session-status">BGP Session Status</h3>
     <table>
         <tr><th>PE</th><th>CE-CSR Sessions</th><th>CE-VOS Sessions</th><th>Total</th><th>Status</th></tr>
         <tr><td>PE1</td><td>20</td><td>20</td><td>40/40</td><td style="color:var(--accent-green)">All Established</td></tr>
@@ -1034,9 +1075,9 @@ set routing-instances VRF10 protocols bgp group CE-VOS neighbor 10.10.1.6</code>
 
 <!-- ==================== BFD ==================== -->
 <div class="section-panel" id="section-bfd">
-    <h2><span class="badge badge-bfd">BFD</span> Bidirectional Forwarding Detection</h2>
+    <h2 id="bfd-bidirectional-forwarding-detection"><span class="badge badge-bfd">BFD</span> Bidirectional Forwarding Detection</h2>
 
-    <h3>What is BFD?</h3>
+    <h3 id="what-is-bfd">What is BFD?</h3>
     <p><strong>BFD (Bidirectional Forwarding Detection)</strong> is a lightweight protocol designed for rapid failure detection. It runs independently of the routing protocols it serves (IS-IS, BGP) and provides sub-second notification when a forwarding path fails.</p>
 
     <div class="info-box">
@@ -1049,7 +1090,7 @@ set routing-instances VRF10 protocols bgp group CE-VOS neighbor 10.10.1.6</code>
         In a mobile operator network, sub-second convergence is critical for voice and real-time services.
     </div>
 
-    <h3>BFD on IS-IS (300ms x3)</h3>
+    <h3 id="bfd-on-is-is-300ms-x3">BFD on IS-IS (300ms x3)</h3>
     <p>BFD is configured per-interface under the IS-IS protocol stanza. When the BFD session goes down, IS-IS immediately tears down the adjacency without waiting for the IS-IS hold timer.</p>
 
     <span class="config-label bfd">BFD on IS-IS</span>
@@ -1065,7 +1106,7 @@ set routing-instances VRF10 protocols bgp group CE-VOS neighbor 10.10.1.6</code>
     }
 }</pre>
 
-    <h3>BFD on BGP (1000ms x3)</h3>
+    <h3 id="bfd-on-bgp-1000ms-x3">BFD on BGP (1000ms x3)</h3>
     <p>BFD for BGP is configured at the group level. Since BGP peers over loopback addresses (multi-hop), we use <code>session-mode automatic</code> which lets Junos determine single-hop vs multi-hop automatically.</p>
 
     <span class="config-label bfd">BFD on BGP</span>
@@ -1086,14 +1127,14 @@ set routing-instances VRF10 protocols bgp group CE-VOS neighbor 10.10.1.6</code>
         IS-IS BFD runs at 300ms because it monitors directly-connected links (single hop). BGP BFD runs at 1000ms because it's multi-hop (loopback-to-loopback through the core), and aggressive multi-hop BFD can cause false positives due to intermediate link congestion.
     </div>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-5">Verification Commands</h3>
     <pre><span class="cmd">show bfd session</span>                        <span class="comment">/* All BFD sessions and their states */</span>
 <span class="cmd">show bfd session extensive</span>              <span class="comment">/* Detailed BFD session info with counters */</span>
 <span class="cmd">show bfd session address 10.255.0.7</span>     <span class="comment">/* BFD session to specific neighbor */</span>
 <span class="cmd">show isis adjacency extensive</span>           <span class="comment">/* Shows BFD status per IS-IS adjacency */</span></pre>
 
     <div class="card">
-        <h3>Expected BFD Session Output</h3>
+        <h3 id="expected-bfd-session-output">Expected BFD Session Output</h3>
         <pre style="margin:0"><span class="cmd">show bfd session</span>
 
                                                   Detect   Transmit
@@ -1107,9 +1148,9 @@ Address                  State     Interface      Time     Interval  Multiplier
 
 <!-- ==================== LACP ==================== -->
 <div class="section-panel" id="section-lacp">
-    <h2><span class="badge badge-lacp">LACP</span> Link Aggregation Control Protocol</h2>
+    <h2 id="lacp-link-aggregation-control-protocol"><span class="badge badge-lacp">LACP</span> Link Aggregation Control Protocol</h2>
 
-    <h3>What is LACP?</h3>
+    <h3 id="what-is-lacp">What is LACP?</h3>
     <p><strong>LACP (Link Aggregation Control Protocol, IEEE 802.3ad)</strong> dynamically negotiates and maintains link aggregation groups (LAGs). In Junos, LAGs are called <strong>ae (aggregated Ethernet)</strong> interfaces. LACP ensures both sides agree on which physical links belong to the bundle and monitors link health.</p>
 
     <div class="info-box">
@@ -1123,7 +1164,7 @@ Address                  State     Interface      Time     Interval  Multiplier
         </ul>
     </div>
 
-    <h3>LACP Configuration</h3>
+    <h3 id="lacp-configuration">LACP Configuration</h3>
     <p>Example from <strong>P1</strong> - showing chassis config, physical interface binding, and ae interface config:</p>
 
     <span class="config-label lacp">LACP - P1 (Chassis + Interfaces)</span>
@@ -1164,14 +1205,14 @@ interfaces {
     }
 }</pre>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-6">Verification Commands</h3>
     <pre><span class="cmd">show lacp interfaces</span>            <span class="comment">/* LACP state for all ae bundles */</span>
 <span class="cmd">show lacp statistics interfaces ae0</span>  <span class="comment">/* LACP PDU counters */</span>
 <span class="cmd">show interfaces ae0</span>             <span class="comment">/* ae0 status, speed, member links */</span>
 <span class="cmd">show interfaces ae0 extensive</span>   <span class="comment">/* Detailed ae0 with traffic stats */</span></pre>
 
     <div class="card">
-        <h3>Expected LACP Output</h3>
+        <h3 id="expected-lacp-output">Expected LACP Output</h3>
         <pre style="margin:0"><span class="cmd">show lacp interfaces ae0</span>
 
 Aggregated interface: ae0
@@ -1188,7 +1229,7 @@ Aggregated interface: ae0
 
 <!-- ==================== ROUTER CONFIGS ==================== -->
 <div class="section-panel" id="section-configs">
-    <h2>Full Router Configurations</h2>
+    <h2 id="full-router-configurations">Full Router Configurations</h2>
     <p>Complete configurations for all 8 routers. Click each tab to see the config. P routers run IS-IS+LDP+MPLS+BGP. PE routers additionally have 40 VRF routing-instances.</p>
 
     <div class="tabs" id="routerTabs">
@@ -1204,7 +1245,7 @@ Aggregated interface: ae0
 
     <!-- P1 -->
     <div class="tab-content active" id="cfg-p1">
-        <h3>P1 <span class="badge badge-p">P Core</span></h3>
+        <h3 id="p1-p-core">P1 <span class="badge badge-p">P Core</span></h3>
         <p>Router ID: 10.255.0.1 | Loopback: 10.255.0.1/32 | Mgmt: 192.168.245.22 | 5 ae bundles</p>
         <pre>system {
     host-name P1;
@@ -1314,7 +1355,7 @@ protocols {
 
     <!-- P2 -->
     <div class="tab-content" id="cfg-p2">
-        <h3>P2 <span class="badge badge-p">P Core</span></h3>
+        <h3 id="p2-p-core">P2 <span class="badge badge-p">P Core</span></h3>
         <p>Router ID: 10.255.0.2 | Loopback: 10.255.0.2/32 | Mgmt: 192.168.245.28 | 5 ae bundles</p>
         <pre>system {
     host-name P2;
@@ -1377,7 +1418,7 @@ protocols {
 
     <!-- P3 -->
     <div class="tab-content" id="cfg-p3">
-        <h3>P3 <span class="badge badge-p">P Core</span></h3>
+        <h3 id="p3-p-core">P3 <span class="badge badge-p">P Core</span></h3>
         <p>Router ID: 10.255.0.3 | Loopback: 10.255.0.3/32 | Mgmt: 192.168.245.23 | 5 ae bundles</p>
         <pre>system {
     host-name P3;
@@ -1440,7 +1481,7 @@ protocols {
 
     <!-- P4 -->
     <div class="tab-content" id="cfg-p4">
-        <h3>P4 <span class="badge badge-p">P Core</span></h3>
+        <h3 id="p4-p-core">P4 <span class="badge badge-p">P Core</span></h3>
         <p>Router ID: 10.255.0.4 | Loopback: 10.255.0.4/32 | Mgmt: 192.168.245.26 | 5 ae bundles</p>
         <pre>system {
     host-name P4;
@@ -1503,7 +1544,7 @@ protocols {
 
     <!-- PE1 -->
     <div class="tab-content" id="cfg-pe1">
-        <h3>PE1 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
+        <h3 id="pe1-pe-edge-40-vrfs">PE1 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
         <p>Router ID: 10.255.0.5 | Loopback: 10.255.0.5/32 | Mgmt: 192.168.245.25 | 3 ae bundles + VRF sub-interfaces</p>
         <pre>system {
     host-name PE1;
@@ -1631,7 +1672,7 @@ routing-instances {
 
     <!-- PE2 -->
     <div class="tab-content" id="cfg-pe2">
-        <h3>PE2 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
+        <h3 id="pe2-pe-edge-40-vrfs">PE2 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
         <p>Router ID: 10.255.0.6 | Loopback: 10.255.0.6/32 | Mgmt: 192.168.245.27 | 3 ae bundles + VRF sub-interfaces</p>
         <pre>system {
     host-name PE2;
@@ -1706,7 +1747,7 @@ routing-instances {
 
     <!-- PE3 -->
     <div class="tab-content" id="cfg-pe3">
-        <h3>PE3 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
+        <h3 id="pe3-pe-edge-40-vrfs">PE3 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
         <p>Router ID: 10.255.0.7 | Loopback: 10.255.0.7/32 | Mgmt: 192.168.245.24 | 3 ae bundles + VRF sub-interfaces</p>
         <pre>system {
     host-name PE3;
@@ -1776,7 +1817,7 @@ routing-instances {
 
     <!-- PE4 -->
     <div class="tab-content" id="cfg-pe4">
-        <h3>PE4 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
+        <h3 id="pe4-pe-edge-40-vrfs">PE4 <span class="badge badge-pe">PE Edge (40 VRFs)</span></h3>
         <p>Router ID: 10.255.0.8 | Loopback: 10.255.0.8/32 | Mgmt: 192.168.245.29 | 3 ae bundles + VRF sub-interfaces</p>
         <pre>system {
     host-name PE4;
@@ -1846,7 +1887,7 @@ routing-instances {
 </div>
 
 <div class="section-panel" id="section-verification">
-    <h2>Verification Commands</h2>
+    <h2 id="verification-commands-7">Verification Commands</h2>
     <p>Live command outputs from all lab devices. Select a device tab to view its protocol verification.</p>
 
     <div class="verif-tabs">
@@ -1865,7 +1906,7 @@ routing-instances {
     </div>
 
     <div class="verif-tab-content active" id="verif-p1">
-        <h3>IS-IS</h3>
+        <h3 id="is-is">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P2             3  Up                    20
@@ -1908,7 +1949,7 @@ PE3.00-00                       0x7f    0xfee     1070 L1 L2
 PE4.00-00                       0x7e   0x6c88     1049 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.12.2                           ae0.0           10.255.0.2:0         14
@@ -1932,7 +1973,7 @@ ae4.0              10.0.14.1                        10.255.0.1:0      0      4
 10.255.0.5                          Operational Open          28         DU
 10.255.0.6                          Operational Open          27         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -1982,7 +2023,7 @@ mpls.0: 17 destinations, 17 routes (17 active, 0 holddown, 0 hidden)
 299936             *[LDP/9] 00:16:39, metric 1
                     &gt;  to 10.0.13.2 via ae3.0, Swap 299936
 </code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -2015,7 +2056,7 @@ Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn St
   bgp.l3vpn.0: 0/0/0/0
   bgp.evpn.0: 0/0/0/0
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -2034,7 +2075,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 11 sessions, 11 clients
 Cumulative transmit rate 20.3 pps, cumulative receive rate 20.3 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -2086,7 +2127,7 @@ Aggregated interface: ae4
       ge-0/0/8                Defaulted   Fast periodic           Detached
       ge-0/0/9                Defaulted   Fast periodic           Detached
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -2212,7 +2253,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-p2">
-        <h3>IS-IS</h3>
+        <h3 id="is-is-2">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P1             3  Up                    26
@@ -2256,7 +2297,7 @@ PE3.00-00                       0x7f    0xfee     1070 L1 L2
 PE4.00-00                       0x7e   0x6c88     1049 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp-2">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.12.1                           ae0.0           10.255.0.1:0         14
@@ -2282,7 +2323,7 @@ ae4.0              10.0.24.1                        10.255.0.2:0      1      2
 10.255.0.5                          Operational Open          28         DU
 10.255.0.6                          Operational Open          27         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls-2">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -2335,7 +2376,7 @@ mpls.0: 18 destinations, 18 routes (18 active, 0 holddown, 0 hidden)
                     &gt;  to 10.0.23.2 via ae3.0, Swap 299936
                        to 10.0.24.2 via ae4.0, Swap 299936
 </code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-2">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -2368,7 +2409,7 @@ Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn St
   bgp.l3vpn.0: 0/0/0/0
   bgp.evpn.0: 0/0/0/0
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd-2">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -2388,7 +2429,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 12 sessions, 12 clients
 Cumulative transmit rate 23.7 pps, cumulative receive rate 23.7 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp-2">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -2440,7 +2481,7 @@ Aggregated interface: ae4
       ge-0/0/8                  Current   Fast periodic Collecting distributing
       ge-0/0/9                  Current   Fast periodic Collecting distributing
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-2">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -2566,7 +2607,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-p3">
-        <h3>IS-IS</h3>
+        <h3 id="is-is-3">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P4             3  Up                    25
@@ -2610,7 +2651,7 @@ PE3.00-00                       0x7f    0xfee     1072 L1 L2
 PE4.00-00                       0x7e   0x6c88     1051 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp-3">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.34.2                           ae0.0           10.255.0.4:0         14
@@ -2636,7 +2677,7 @@ ae4.0              10.0.23.2                        10.255.0.3:0      1      1
 10.255.0.7                          Operational Open          26         DU
 10.255.0.8                          Operational Open          28         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls-3">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -2689,7 +2730,7 @@ mpls.0: 18 destinations, 18 routes (18 active, 0 holddown, 0 hidden)
 299936(S=0)        *[LDP/9] 19:58:38, metric 1
                     &gt;  to 10.0.37.2 via ae1.0, Pop      
 </code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-3">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -2722,7 +2763,7 @@ Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn St
   bgp.l3vpn.0: 0/0/0/0
   bgp.evpn.0: 0/0/0/0
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd-3">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -2742,7 +2783,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 12 sessions, 12 clients
 Cumulative transmit rate 23.7 pps, cumulative receive rate 23.7 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp-3">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -2794,7 +2835,7 @@ Aggregated interface: ae4
       ge-0/0/8                  Current   Fast periodic Collecting distributing
       ge-0/0/9                  Current   Fast periodic Collecting distributing
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-3">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -2920,7 +2961,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-p4">
-        <h3>IS-IS</h3>
+        <h3 id="is-is-4">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P3             3  Up                    22
@@ -2963,7 +3004,7 @@ PE3.00-00                       0x7f    0xfee     1072 L1 L2
 PE4.00-00                       0x7e   0x6c88     1051 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp-4">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.34.1                           ae0.0           10.255.0.3:0         11
@@ -2987,7 +3028,7 @@ ae4.0              10.0.24.2                        10.255.0.4:0      1      0
 10.255.0.7                          Operational Open          26         DU
 10.255.0.8                          Operational Open          27         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls-4">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -3037,7 +3078,7 @@ mpls.0: 17 destinations, 17 routes (17 active, 0 holddown, 0 hidden)
 299936(S=0)        *[LDP/9] 19:58:37, metric 1
                     &gt;  to 10.0.47.2 via ae1.0, Pop      
 </code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-4">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -3070,7 +3111,7 @@ Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn St
   bgp.l3vpn.0: 0/0/0/0
   bgp.evpn.0: 0/0/0/0
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd-4">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -3089,7 +3130,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 11 sessions, 11 clients
 Cumulative transmit rate 20.3 pps, cumulative receive rate 20.3 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp-4">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -3141,7 +3182,7 @@ Aggregated interface: ae4
       ge-0/0/8                  Current   Fast periodic Collecting distributing
       ge-0/0/9                  Current   Fast periodic Collecting distributing
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-4">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -3267,7 +3308,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-pe1">
-        <h3>IS-IS</h3>
+        <h3 id="is-is-5">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P1             3  Up                    26
@@ -3307,7 +3348,7 @@ PE3.00-00                       0x7f    0xfee     1068 L1 L2
 PE4.00-00                       0x7e   0x6c88     1047 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp-5">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.15.1                           ae0.0           10.255.0.1:0         12
@@ -3327,7 +3368,7 @@ ae2.0              10.0.56.1                        10.255.0.5:0      1      0
 10.255.0.2                          Operational Open          21         DU
 10.255.0.6                          Operational Open          27         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls-5">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -3386,7 +3427,7 @@ mpls.0: 143 destinations, 143 routes (143 active, 0 holddown, 0 hidden)
 32                 *[VPN/0] 20:12:46
                     &gt;  via lsi.16 (SIGTRAN), Pop      
 ... (truncated, 337 total lines)</code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-5">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -3639,7 +3680,7 @@ VLAN  DomainId  MAC address        Active source                  Timestamp     
                                                                                    172.20.8.14
 208             52:54:00:e6:00:f3  10.255.0.8                     Mar 29 16:50:55  172.20.8.12
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd-5">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -3657,7 +3698,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 10 sessions, 10 clients
 Cumulative transmit rate 17.0 pps, cumulative receive rate 17.0 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp-5">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -3689,7 +3730,7 @@ Aggregated interface: ae2
       ge-0/0/4                  Current   Fast periodic Collecting distributing
       ge-0/0/5                  Current   Fast periodic Collecting distributing
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-5">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -3799,7 +3840,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-pe2">
-        <h3>IS-IS</h3>
+        <h3 id="is-is-6">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P1             3  Up                    26
@@ -3839,7 +3880,7 @@ PE3.00-00                       0x7f    0xfee     1068 L1 L2
 PE4.00-00                       0x7e   0x6c88     1047 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp-6">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.16.1                           ae0.0           10.255.0.1:0         11
@@ -3859,7 +3900,7 @@ ae2.0              10.0.56.2                        10.255.0.6:0      1      0
 10.255.0.2                          Operational Open          21         DU
 10.255.0.5                          Operational Open          28         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls-6">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -3918,7 +3959,7 @@ mpls.0: 143 destinations, 143 routes (143 active, 0 holddown, 0 hidden)
 32                 *[VPN/0] 20:12:39
                     &gt;  via lsi.16 (SIGTRAN), Pop      
 ... (truncated, 337 total lines)</code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-6">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -4171,7 +4212,7 @@ VLAN  DomainId  MAC address        Active source                  Timestamp     
                                                                                    172.20.8.14
 208             52:54:00:e6:00:f3  10.255.0.8                     Mar 29 16:50:55  172.20.8.12
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd-6">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -4189,7 +4230,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 10 sessions, 10 clients
 Cumulative transmit rate 17.0 pps, cumulative receive rate 17.0 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp-6">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -4221,7 +4262,7 @@ Aggregated interface: ae2
       ge-0/0/4                  Current   Fast periodic Collecting distributing
       ge-0/0/5                  Current   Fast periodic Collecting distributing
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-6">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -4331,7 +4372,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-pe3">
-        <h3>IS-IS</h3>
+        <h3 id="is-is-7">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P3             3  Up                    20
@@ -4371,7 +4412,7 @@ PE3.00-00                       0x7f    0xfee     1072 L1 L2
 PE4.00-00                       0x7e   0x6c88     1049 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp-7">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.37.1                           ae0.0           10.255.0.3:0         13
@@ -4391,7 +4432,7 @@ ae2.0              10.0.78.1                        10.255.0.7:0      1      3
 10.255.0.4                          Operational Open          21         DU
 10.255.0.8                          Operational Open          29         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls-7">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -4450,7 +4491,7 @@ mpls.0: 143 destinations, 143 routes (143 active, 0 holddown, 0 hidden)
 32                 *[VPN/0] 20:12:34
                     &gt;  via lsi.16 (SIGTRAN), Pop      
 ... (truncated, 336 total lines)</code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-7">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -4703,7 +4744,7 @@ VLAN  DomainId  MAC address        Active source                  Timestamp     
                                                                                    172.20.8.14
 208             52:54:00:e6:00:f3  10.255.0.8                     Mar 29 16:50:55  172.20.8.12
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd-7">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -4721,7 +4762,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 10 sessions, 10 clients
 Cumulative transmit rate 17.0 pps, cumulative receive rate 17.0 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp-7">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -4753,7 +4794,7 @@ Aggregated interface: ae2
       ge-0/0/4                  Current   Fast periodic Collecting distributing
       ge-0/0/5                  Current   Fast periodic Collecting distributing
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-7">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -4863,7 +4904,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-pe4">
-        <h3>IS-IS</h3>
+        <h3 id="is-is-8">IS-IS</h3>
         <h4>show isis adjacency | no-more</h4>
         <pre><code>Interface             System         L State         Hold (secs) SNPA
 ae0.0                 P3             3  Up                    19
@@ -4903,7 +4944,7 @@ PE3.00-00                       0x7f    0xfee     1070 L1 L2
 PE4.00-00                       0x7e   0x6c88     1051 L1 L2
   8 LSPs
 </code></pre>
-        <h3>LDP</h3>
+        <h3 id="ldp-8">LDP</h3>
         <h4>show ldp neighbor | no-more</h4>
         <pre><code>Address                             Interface       Label space ID     Hold time
 10.0.38.1                           ae0.0           10.255.0.3:0         13
@@ -4923,7 +4964,7 @@ ae2.0              10.0.78.2                        10.255.0.8:0      1      3
 10.255.0.4                          Operational Open          21         DU
 10.255.0.7                          Operational Open          29         DU
 </code></pre>
-        <h3>MPLS</h3>
+        <h3 id="mpls-8">MPLS</h3>
         <h4>show mpls interface | no-more</h4>
         <pre><code>Interface        State       Administrative groups (x: extended)
 ae0.0            Up         &lt;none&gt;
@@ -4982,7 +5023,7 @@ mpls.0: 143 destinations, 143 routes (143 active, 0 holddown, 0 hidden)
 32                 *[VPN/0] 20:12:27
                     &gt;  via lsi.16 (SIGTRAN), Pop      
 ... (truncated, 336 total lines)</code></pre>
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-8">BGP / VPN</h3>
         <h4>show bgp summary | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Default eBGP mode: advertise - accept, receive - accept
@@ -5235,7 +5276,7 @@ VLAN  DomainId  MAC address        Active source                  Timestamp     
                                                                                    172.20.8.14
 208             52:54:00:e6:00:f3  ge-0/0/6.208                   Mar 29 16:50:55  172.20.8.12
 </code></pre>
-        <h3>BFD</h3>
+        <h3 id="bfd-8">BFD</h3>
         <h4>show bfd session | no-more</h4>
         <pre><code>                                                  Detect   Transmit
 Address                  State     Interface      Time     Interval  Multiplier
@@ -5253,7 +5294,7 @@ Address                  State     Interface      Time     Interval  Multiplier
 10 sessions, 10 clients
 Cumulative transmit rate 17.0 pps, cumulative receive rate 17.0 pps
 </code></pre>
-        <h3>LACP</h3>
+        <h3 id="lacp-8">LACP</h3>
         <h4>show lacp interfaces | no-more</h4>
         <pre><code>Aggregated interface: ae0
     LACP state:       Role   Exp   Def  Dist  Col  Syn  Aggr  Timeout  Activity
@@ -5285,7 +5326,7 @@ Aggregated interface: ae2
       ge-0/0/4                  Current   Fast periodic Collecting distributing
       ge-0/0/5                  Current   Fast periodic Collecting distributing
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-8">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -5395,7 +5436,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
     </div>
 
     <div class="verif-tab-content" id="verif-csr1">
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-9">BGP / VPN</h3>
         <h4>show bgp all summary | begin Neighbor</h4>
         <pre><code>Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 10.10.1.1       4        65000      69      69      161    0    0 00:30:53        6
@@ -5438,7 +5479,7 @@ Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) 
 10.28.2.1       4        65000      41      45      161    0    0 00:17:54        6
 10.29.1.1       4        65000      69      69      161    0    0 00:30:56        6
 10.29.2.1       4        65000      41      45      161    0    0 00:17:56        6</code></pre>
-        <h3>General</h3>
+        <h3 id="general-9">General</h3>
         <h4>show ip interface brief</h4>
         <pre><code>Interface              IP-Address      OK? Method Status                Protocol
 GigabitEthernet1       unassigned      YES unset  up                    up      
@@ -5614,7 +5655,7 @@ GigabitEthernet4       unassigned      YES unset  administratively down down    
     </div>
 
     <div class="verif-tab-content" id="verif-csr2">
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-10">BGP / VPN</h3>
         <h4>show bgp all summary | begin Neighbor</h4>
         <pre><code>Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 10.10.3.1       4        65000      69      72      161    0    0 00:30:31        6
@@ -5657,7 +5698,7 @@ GigabitEthernet4       unassigned      YES unset  administratively down down    
 10.28.4.1       4        65000      67      72      161    0    0 00:30:30        6
 10.29.3.1       4        65000      67      72      161    0    0 00:30:25        6
 10.29.4.1       4        65000      67      70      161    0    0 00:30:30        6</code></pre>
-        <h3>General</h3>
+        <h3 id="general-10">General</h3>
         <h4>show ip interface brief</h4>
         <pre><code>Interface              IP-Address      OK? Method Status                Protocol
 GigabitEthernet1       unassigned      YES unset  up                    up      
@@ -5833,7 +5874,7 @@ GigabitEthernet4       unassigned      YES unset  administratively down down    
     </div>
 
     <div class="verif-tab-content" id="verif-vos1">
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-11">BGP / VPN</h3>
         <h4>show bgp summary instance VRF10 | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Groups: 1 Peers: 2 Down peers: 0
@@ -5846,7 +5887,7 @@ Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn St
 10.10.2.5             65000         68         65       0       0       30:19 Establ
   VRF10.inet.0: 1/6/6/0
 </code></pre>
-        <h3>VRF / Instances</h3>
+        <h3 id="vrf-instances">VRF / Instances</h3>
         <h4>show route instance | match VRF | no-more</h4>
         <pre><code>EVPN200              vrf            
 EVPN200-2            vrf            
@@ -5931,7 +5972,7 @@ VRF28                vrf
 VRF29                vrf            
          VRF29.inet.0                                    10/0/0
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-11">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -6017,7 +6058,7 @@ ge-0/0/0.218            up    up   inet     172.20.18.3/24
     </div>
 
     <div class="verif-tab-content" id="verif-vos2">
-        <h3>BGP / VPN</h3>
+        <h3 id="bgp-vpn-12">BGP / VPN</h3>
         <h4>show bgp summary instance VRF10 | no-more</h4>
         <pre><code>Threading mode: BGP I/O
 Groups: 1 Peers: 2 Down peers: 0
@@ -6030,7 +6071,7 @@ Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn St
 10.10.4.5             65000         68         65       0       0       30:08 Establ
   VRF10.inet.0: 2/6/6/0
 </code></pre>
-        <h3>VRF / Instances</h3>
+        <h3 id="vrf-instances-2">VRF / Instances</h3>
         <h4>show route instance | match VRF | no-more</h4>
         <pre><code>EVPN200              vrf            
 EVPN200-2            vrf            
@@ -6115,7 +6156,7 @@ VRF28                vrf
 VRF29                vrf            
          VRF29.inet.0                                    10/0/0
 </code></pre>
-        <h3>General</h3>
+        <h3 id="general-12">General</h3>
         <h4>show interfaces terse | no-more</h4>
         <pre><code>Interface               Admin Link Proto    Local                 Remote
 ge-0/0/0                up    up
@@ -6206,10 +6247,10 @@ ge-0/0/0.218            up    up   inet     172.20.18.4/24
 
 <!-- ==================== INVENTORY ==================== -->
 <div class="section-panel" id="section-inventory">
-    <h2>Node Inventory</h2>
+    <h2 id="node-inventory">Node Inventory</h2>
     <p>CML Lab ID: <code>c79d119d-d33f-4d6a-af2b-8f436f3eb299</code> | CML Server: <code>192.168.48.156</code> | Image: jnpr-vmx-vcp/vfp-23.2R2.21</p>
 
-    <h3>vMX Router Nodes (VCP + VFP pairs)</h3>
+    <h3 id="vmx-router-nodes-vcp-vfp-pairs">vMX Router Nodes (VCP + VFP pairs)</h3>
     <table>
         <tr><th>Node</th><th>Role</th><th>Image</th><th>CPU</th><th>RAM</th><th>State</th></tr>
         <tr><td>P1-VCP</td><td><span class="badge badge-p">P Core</span></td><td>jnpr-vmx-vcp-23.2R2.21</td><td>1</td><td>1024 MB</td><td style="color:var(--accent-green)">BOOTED</td></tr>
@@ -6230,7 +6271,7 @@ ge-0/0/0.218            up    up   inet     172.20.18.4/24
         <tr><td>PE4-VFP</td><td>FPC</td><td>jnpr-vmx-vfp-23.2R2.21</td><td>3</td><td>4096 MB</td><td style="color:var(--accent-green)">BOOTED</td></tr>
     </table>
 
-    <h3>CE Devices</h3>
+    <h3 id="ce-devices">CE Devices</h3>
     <table>
         <tr><th>Node</th><th>Type</th><th>Image</th><th>Connected To</th></tr>
         <tr><td>csr1000v-0</td><td><span class="badge badge-ce">CE</span></td><td>Cisco CSR1000v</td><td>PE1 / PE2 region</td></tr>
@@ -6240,7 +6281,7 @@ ge-0/0/0.218            up    up   inet     172.20.18.4/24
         <tr><td>CE1</td><td><span class="badge badge-ce">CE</span></td><td>Alpine / Linux</td><td>PE1 / PE2 region</td></tr>
     </table>
 
-    <h3>Resource Summary</h3>
+    <h3 id="resource-summary">Resource Summary</h3>
     <div class="grid">
         <div class="card">
             <h4>vMX Resources per Router</h4>
@@ -6268,6 +6309,15 @@ ge-0/0/0.218            up    up   inet     172.20.18.4/24
 
 </main>
 
+
+
+
+
+</div>
+<footer class="lr-foot">Field notes · Eniz Aksoy · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
+<div class="disc">Lab notes for education, written with AI assistance. All commands and outputs are from the author's lab. Lab guide only: not an official vendor procedure.</div></footer>
+</main>
+</div>
 <script>
 function showSection(id) {
     document.querySelectorAll('.section-panel').forEach(el => el.classList.remove('active'));
@@ -6314,8 +6364,18 @@ function showVerifTab(id) {
         if (t.textContent === names[id]) t.classList.add('active');
     });
 }
+</script><script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.side a'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var i=0;heads.forEach(function(h,k){if(h&&h.getBoundingClientRect().top<120)i=k;});
+    links.forEach(function(a,k){a.classList.toggle('on',k===i);});}
+  addEventListener('scroll',spy,{passive:true});spy();
+  var z=document.createElement('div');z.id='lr-zoom';z.innerHTML='<img alt="">';document.body.appendChild(z);
+  document.querySelectorAll('.lr-main img').forEach(function(im){im.addEventListener('click',function(){z.firstChild.src=im.src;z.style.display='flex';});});
+  z.onclick=function(){z.style.display='none';};
+})();
 </script>
-
-<script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

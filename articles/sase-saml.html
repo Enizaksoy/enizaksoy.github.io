@@ -7,93 +7,79 @@
 <meta name="description" content="SAML authentication on a Versa SASE gateway with Microsoft Entra ID: the message flow, what every profile field actually does, and packet-level evidence from a failing and a working run.">
 <style>
   :root{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;
-    --font-display:"Bahnschrift","DIN Alternate","Arial Narrow","Haettenschweiler",sans-serif;
-    --font-body:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;
-    --font-mono:"Cascadia Code",Consolas,"SF Mono","JetBrains Mono",ui-monospace,monospace;
-    color-scheme: light;
+    --paper:#FFFFFF; --raised:#F4F5F7; --ink:#172B4D; --soft:#5E6C84; --line:#DFE1E6;
+    --accent:#0052CC; --accent-ink:#0052CC; --code:#F4F5F7; --warn-bg:#FFFAE6; --info-bg:#DEEBFF; --ok-bg:#E3FCEF;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+    /* names used by page-specific rules of the old template */
+    --font-mono:var(--mono); --font-body:var(--sans); --font-display:var(--sans); --slate:#5E6C84; --ink-soft:#5E6C84;
+    --teal:#0052CC; --teal-ink:#0052CC; --copper:#974F0C; --line-strong:#C1C7D0; --paper-raised:#F4F5F7;
   }
-  
-  :root[data-theme="dark"]{
-    --paper:#0B0E12; --paper-raised:#141A20; --ink:#E7EAED; --ink-soft:#AEB7BF;
-    --line:#262E36; --line-strong:#384049; --teal:#2FC7B6; --teal-ink:#7FE0D3;
-    --copper:#E2984F; --slate:#8B96A1; --warn-bg:#2A2015; --ok-bg:#122019; --info-bg:#121A24;}
-  :root[data-theme="light"]{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
-    font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
-  header.top{border-bottom:1px solid var(--line);background:var(--paper-raised)}
-  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .brand{font-family:var(--font-display);font-size:22px;letter-spacing:.5px;color:var(--ink);text-decoration:none}
-  .brand b{color:var(--teal)}
-  header.top nav a{font-family:var(--font-display);font-size:15px;letter-spacing:.4px;color:var(--ink-soft);
-    text-decoration:none;margin-left:20px}
-  header.top nav a:hover{color:var(--teal)}
-  .hero{border-bottom:1px solid var(--line);padding:46px 0 30px}
-  .kicker{font-family:var(--font-mono);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--copper)}
-  h1{font-family:var(--font-display);font-weight:700;font-size:40px;line-height:1.08;margin:.28em 0 .18em;letter-spacing:.3px}
-  .lede{font-size:19px;color:var(--ink-soft);margin:.4em 0 0}
-  .meta{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:16px}
-  article{padding:34px 0 60px}
-  h2{font-family:var(--font-display);font-size:26px;letter-spacing:.3px;margin:1.7em 0 .3em;
-    padding-bottom:.18em;border-bottom:2px solid var(--teal)}
-  h3{font-family:var(--font-display);font-size:19px;letter-spacing:.3px;margin:1.3em 0 .2em;color:var(--ink)}
-  p{margin:.6em 0}
-  a{color:var(--teal-ink)}
-  code{font-family:var(--font-mono);font-size:.86em;background:rgba(128,128,128,.14);padding:.08em .35em;border-radius:4px}
-  pre{font-family:var(--font-mono);font-size:13.5px;line-height:1.5;background:var(--paper-raised);
-    border:1px solid var(--line);border-left:3px solid var(--slate);border-radius:6px;
-    padding:14px 16px;overflow-x:auto;margin:1em 0}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  a{color:var(--accent-ink)}
+  header.top{border-bottom:1px solid var(--line);background:var(--raised)}
+  header.top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+  .brand b{color:#0B7A6F}
+  header.top nav a{font-size:14px;color:var(--soft);text-decoration:none;margin-left:18px}
+  header.top nav a:hover{color:var(--accent)}
+  .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+  /* sidebar */
+  .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;border-right:1px solid var(--line)}
+  .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+  .side a{display:block;padding:4px 12px 4px 10px;color:var(--soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+  .side a.l3{padding-left:24px;font-size:12.5px}
+  .side a:hover{color:var(--ink);background:var(--raised)}
+  .side a.on{color:#0052CC;border-left-color:#0052CC;background:#E9F2FF;font-weight:600}
+  /* main */
+  main{padding:30px 0 70px;min-width:0}
+  .crumb{font-size:12.5px;color:var(--soft);letter-spacing:.02em}
+  h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 .6em;max-width:900px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 22px}
+  .meta span{font-size:12px;background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--soft)}
+  h2{font-size:22px;margin:2em 0 .5em;font-weight:600;color:#172B4D}
+  h3{font-size:17px;margin:1.5em 0 .4em;font-weight:600;color:#172B4D}
+  p,ul,ol{max-width:900px}
+  p{margin:.55em 0}
+  ul,ol{padding-left:1.4em;margin:.5em 0} li{margin:.2em 0}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:3px}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--code);border:1px solid var(--line);
+      border-radius:4px;padding:12px 14px;overflow-x:auto;margin:.8em 0}
   pre code{background:none;padding:0;font-size:inherit}
-  pre b{color:var(--copper);font-weight:700}
-  pre i{color:var(--teal-ink);font-style:normal;font-weight:700}
-  table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
-  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
-  th{background:var(--teal);color:#fff;font-family:var(--font-display);font-weight:600;letter-spacing:.3px}
-  tr:nth-child(even) td{background:rgba(128,128,128,.06)}
-  .call{border-radius:6px;padding:13px 16px;margin:1.2em 0;font-size:15.5px;border-left:4px solid}
-  .call b{font-family:var(--font-display);letter-spacing:.3px}
-  .warn{background:var(--warn-bg);border-color:var(--copper)}
-  .ok{background:var(--ok-bg);border-color:var(--teal)}
-  .info{background:var(--info-bg);border-color:#4a83b8}
-  .toc{font-size:15px;background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:1.4em 0}
-  .toc b{font-family:var(--font-display);letter-spacing:.3px}
-  .toc a{display:inline-block;margin:2px 14px 2px 0;color:var(--ink-soft);text-decoration:none}
-  .toc a:hover{color:var(--teal)}
-  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--slate);font-family:var(--font-mono);font-size:12.5px}
-  .disc{font-family:var(--font-mono);font-size:12px;color:var(--slate);margin-top:8px}
-  @media (max-width:600px){h1{font-size:30px}body{font-size:17px}header.top nav a{margin-left:12px}}
+  pre b{color:#BF2600} pre i{color:var(--accent-ink);font-style:normal;font-weight:700}
+  table{border-collapse:collapse;margin:1em 0;font-size:14px;width:100%}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--raised);font-weight:600;color:#172B4D}
+  .call{border-radius:4px;padding:11px 14px;margin:1em 0;font-size:14.5px;border-left:4px solid;max-width:900px}
+  .warn{background:var(--warn-bg);border-color:#FF991F} .info{background:var(--info-bg);border-color:#0052CC} .ok{background:var(--ok-bg);border-color:#00875A}
+  figure{margin:1.2em 0}
+  figure img,.shot img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;cursor:zoom-in}
+  .shot{margin:.5em 0 1.1em}
+  figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+  details{margin:.8em 0;border:1px solid var(--line);border-radius:4px;background:var(--raised)}
+  details>summary{cursor:pointer;padding:7px 12px;font-size:13.5px;color:var(--accent-ink);font-weight:600}
+  details[open]>summary{border-bottom:1px solid var(--line)}
+  details>pre{margin:0;border:0;border-radius:0}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--soft);font-size:12.5px}
+  footer .disc{margin-top:6px}
+  /* zoom */
+  #zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+  #zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+  @media (max-width:980px){.page{grid-template-columns:1fr;gap:0}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:16px 0}h1{font-size:25px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="bar">
   <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
   <nav><a href="https://enizaksoy.github.io/#deep-dives">Deep Dives</a><a href="https://enizaksoy.github.io/">Home</a></nav>
 </div></header>
 
-<div class="hero"><div class="wrap">
-  <div class="kicker">Versa SASE · Authentication</div>
-  <h1>SASE-SAML</h1>
-  <p class="lede">SAML authentication against Microsoft Entra ID, worked end to end — the message flow, what every profile field really does, and packet captures from a failing and a working run that differ by exactly one line.</p>
-  <div class="meta">2026-08-20 · SAML 2.0 · Entra ID · packet capture · DNS</div>
-</div></div>
+<div class="page"><nav class="side"><div class="lbl">On this page</div><a class="l2" href="#summary">1. Why the error message is misleading</a><a class="l2" href="#parts">2. The components</a><a class="l2" href="#flow">3. The message flow</a><a class="l3" href="#step-4-in-detail">Step 4, in detail</a><a class="l2" href="#profile">4. The SAML profile — which fields are real destinations</a><a class="l2" href="#host">5. The host field, in detail</a><a class="l3" href="#the-same-string-must-appear-in-three-places">The same string must appear in three places</a><a class="l3" href="#why-the-gateway-has-to-be-told-its-own-address">Why the gateway has to be told its own address</a><a class="l2" href="#fail">6. Evidence — the failing run</a><a class="l2" href="#work">7. Evidence — the working run</a><a class="l2" href="#affinity">8. A cross-gateway ACS works</a><a class="l2" href="#trouble">9. Troubleshooting — two failure modes that look nothing alike</a><a class="l2" href="#tools">10. Two diagnostic traps</a><a class="l3" href="#resolve-dnsname-and-nslookup-are-not-the-same-test">Resolve-DnsName and nslookup are not the same test</a><a class="l3" href="#tcpdump-does-not-see-the-gateway-data-plane">tcpdump does not see the gateway data plane</a><a class="l2" href="#checklist">11. Checklist for a new SAML profile</a></nav><main><div class="crumb">Versa SASE · Authentication</div><h1>SASE-SAML</h1><p class="lede">SAML authentication against Microsoft Entra ID, worked end to end — the message flow, what every profile field really does, and packet captures from a failing and a working run that differ by exactly one line.</p><div class="meta"><span>2026-08-20</span><span>SAML 2.0</span><span>Entra ID</span><span>packet capture</span><span>DNS</span></div>
 
-<article><div class="wrap">
-
-  <div class="toc"><b>On this page</b><br>
-    <a href="#summary">1. The misleading error</a><a href="#parts">2. Who talks to whom</a>
-    <a href="#flow">3. The message flow</a><a href="#profile">4. The SAML profile</a>
-    <a href="#host">5. The host field ★</a><a href="#fail">6. Evidence — failing run</a>
-    <a href="#work">7. Evidence — working run</a><a href="#affinity">8. Cross-gateway ACS</a>
-    <a href="#trouble">9. Troubleshooting</a><a href="#tools">10. Two diagnostic traps</a>
-    <a href="#checklist">11. Checklist</a>
-  </div>
+  
 
   <p>A SASE client registration failed with a message that points squarely at authentication:</p>
   <pre><code>Could not complete authentication. Please try again.</code></pre>
@@ -129,7 +115,7 @@
 7.  browser   &lt;-- session -------   GATEWAY      login completes</code></pre>
   <p>The browser talks to the gateway <b>twice</b> (steps 1 and 5) and to Entra ID <b>once</b> (step 3). The two servers never talk to each other at all.</p>
 
-  <h3>Step 4, in detail</h3>
+  <h3 id="step-4-in-detail">Step 4, in detail</h3>
   <p>Entra ID does not redirect the browser back. It returns an HTML page whose only job is to make the browser POST the assertion onward:</p>
   <pre><code>&lt;html&gt;
  &lt;body onload="document.forms[0].submit()"&gt;
@@ -176,7 +162,7 @@
  &lt;/samlp:AuthnRequest&gt;</code></pre>
   <div class="call info"><b>Illustrative, not captured</b> — reproduced from the SAML 2.0 specification to show where the value lands. The request itself is carried inside TLS.</div>
 
-  <h3>The same string must appear in three places</h3>
+  <h3 id="the-same-string-must-appear-in-three-places">The same string must appear in three places</h3>
   <table>
     <tr><th>Location</th><th>Field name</th></tr>
     <tr><td>Gateway SAML profile</td><td><code>host</code></td></tr>
@@ -185,7 +171,7 @@
   </table>
   <p>If they do not match, Entra ID returns <code>AADSTS50011</code> and the user never comes back.</p>
 
-  <h3>Why the gateway has to be told its own address</h3>
+  <h3 id="why-the-gateway-has-to-be-told-its-own-address">Why the gateway has to be told its own address</h3>
   <p>A server does not know the name by which the outside world reaches it. The gateway knows itself by its interface address; it has no way to learn that clients call it <code>acs.example.com</code>. NAT, load balancers and DNS all sit in between — so the external name is configured by hand.</p>
   <p>The gateway <b>never dials this address.</b> It uses the value twice, both times as a string: it writes it into the AuthnRequest for the browser to read, and it string-compares it against the <code>Destination</code>/<code>Recipient</code> field of the returned assertion, rejecting the assertion on a mismatch.</p>
   <div class="call ok"><b>So the gateway performs no DNS lookup for this name.</b> It <em>listens</em> on it — it does not call it. The browser is the only party that resolves it, which is why every check belongs on the client.</div>
@@ -243,7 +229,7 @@ session completed  -&gt;  GW-A     (browser returns, login succeeds)</code></pre
 
   <h2 id="tools">10. Two diagnostic traps</h2>
 
-  <h3>Resolve-DnsName and nslookup are not the same test</h3>
+  <h3 id="resolve-dnsname-and-nslookup-are-not-the-same-test">Resolve-DnsName and nslookup are not the same test</h3>
   <pre><code>PS&gt; Resolve-DnsName acs.example.com -Server &lt;dns-ip&gt;     -&gt; <b>FAILS</b>
 PS&gt; nslookup        acs.example.com  &lt;dns-ip&gt;            -&gt; <i>resolves fine</i></code></pre>
   <p><code>Resolve-DnsName</code> goes through the Windows DNS Client service and obeys the <b>Name Resolution Policy Table (NRPT)</b> even when <code>-Server</code> is given. <code>nslookup</code> builds its own query and bypasses NRPT entirely.</p>
@@ -260,7 +246,7 @@ PS&gt; Get-DnsClientNrptRule | Remove-DnsClientNrptRule -Force  # clear (admin)
 PS&gt; Clear-DnsClientCache</code></pre>
   <div class="call info"><b>NRPT rules can outlive the tunnel.</b> The VPN adapter was gone from <code>Get-NetAdapter</code> while its name-resolution policy was still in force — so "the VPN is disconnected, therefore its settings are not in effect" is not a safe assumption on Windows.</div>
 
-  <h3>tcpdump does not see the gateway data plane</h3>
+  <h3 id="tcpdump-does-not-see-the-gateway-data-plane">tcpdump does not see the gateway data plane</h3>
   <p><code>tcpdump -i any</code> on the gateway captured <b>zero packets</b> during a run that demonstrably carried traffic. The data-plane interfaces are bound to DPDK and are invisible to the Linux kernel.</p>
   <div class="call warn"><b>Never read an empty capture taken this way as "no traffic arrived."</b> Use a client-side capture, or the platform's own capture facility.</div>
 
@@ -277,12 +263,23 @@ PS&gt; Clear-DnsClientCache</code></pre>
 
   <div class="call ok"><b>The one-line summary.</b> In SAML POST binding every network requirement is on the client. If the login stalls and the IdP log looks clean, resolve the ACS hostname from the client machine before looking anywhere else.</div>
 
-</div></article>
-
-<footer><div class="wrap">
+<footer><div>
   Field notes · Eniz Aksoy · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
   <div class="disc">Lab notes for education. All hostnames, IPs, domains, tenant identifiers and credentials are generic placeholders — substitute your own environment's values.</div>
-</div></footer>
+</div></footer></main></div>
+
+
 <script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<div id="zoom"><img alt=""></div>
+<script>
+const links=[...document.querySelectorAll('.side a')];
+const heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+function spy(){let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});
+ links.forEach((a,k)=>a.classList.toggle('on',k===i));}
+addEventListener('scroll',spy,{passive:true});spy();
+const z=document.getElementById('zoom');
+document.querySelectorAll('main img').forEach(im=>im.onclick=()=>{z.firstElementChild.src=im.src;z.style.display='flex'});
+z.onclick=()=>z.style.display='none';
+</script>
 </body>
 </html>

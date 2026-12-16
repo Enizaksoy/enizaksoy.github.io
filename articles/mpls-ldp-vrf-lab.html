@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="MPLS L3VPN Lab - LDP, BGP, OSPF, VRF on Juniper vMX - SP Network Lab by Eniz Aksoy">
-    <title>MPLS L3VPN Lab | Eniz Aksoy</title>
-    <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPLS L3VPN Lab | Eniz Aksoy</title>
+
+<style>
         :root {
             --bg-dark: #1a1a2e;
             --bg-card: #16213e;
@@ -240,99 +240,154 @@
             .content-area { margin-left: 0; }
         }
     </style>
+<style id="linerate-layout">
+/* LineRate wiki-style layout, applied over a legacy article's own CSS */
+:root{
+  --lr-ink:#172B4D; --lr-soft:#5E6C84; --lr-line:#DFE1E6; --lr-raised:#F4F5F7; --lr-blue:#0052CC;
+  --lr-sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --lr-mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+  /* legacy variables mapped to the wiki palette */
+  --bg:#FFFFFF; --bg-alt:#F4F5F7; --bg-color:#FFFFFF; --bg-secondary:#F4F5F7; --bg-dark:#FFFFFF; --bg-card:#FFFFFF; --card-bg:#FFFFFF;
+  --bg-code:#F4F5F7; --code-bg:#F4F5F7; --code-text:#172B4D;
+  --text:#172B4D; --text-color:#172B4D; --text-primary:#172B4D; --text-light:#5E6C84; --text-secondary:#5E6C84;
+  --border:#DFE1E6; --border-color:#DFE1E6;
+  --primary:#0052CC; --primary-color:#0052CC; --primary-dark:#0747A6; --secondary:#0747A6; --secondary-color:#0747A6;
+  --accent:#0052CC; --accent-color:#0052CC; --accent-blue:#0052CC; --accent-green:#006644; --accent-orange:#974F0C;
+  --accent-purple:#5243AA; --accent-red:#BF2600; --info:#0052CC; --success:#006644; --success-color:#006644;
+  --warning:#974F0C; --warning-color:#974F0C; --danger:#BF2600; --sidebar-width:0px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body.lr{margin:0!important;padding:0!important;background:#fff!important;color:var(--lr-ink)!important;
+  font-family:var(--lr-sans)!important;font-size:16px!important;line-height:1.6!important;display:block!important}
+.lr a{color:var(--lr-blue)}
+.lr-top{border-bottom:1px solid var(--lr-line);background:var(--lr-raised)}
+.lr-top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.lr-top .brand{font-weight:700;font-size:19px;color:var(--lr-ink);text-decoration:none;font-family:var(--lr-sans)}
+.lr-top .brand b{color:#0B7A6F}
+.lr-top nav a{font-size:14px;color:var(--lr-soft);text-decoration:none;margin-left:18px;font-family:var(--lr-sans)}
+.lr-top nav a:hover{color:var(--lr-blue)}
+.lr .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+.lr .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;
+  border-right:1px solid var(--lr-line);background:none;width:auto;left:auto;height:auto;transform:none}
+.lr .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lr-soft);margin:0 0 10px}
+.lr .side a{display:block;padding:4px 12px 4px 10px;color:var(--lr-soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+.lr .side a.l3{padding-left:24px;font-size:12.5px}
+.lr .side a:hover{color:var(--lr-ink);background:var(--lr-raised)}
+.lr .side a.on{color:var(--lr-blue);border-left-color:var(--lr-blue);background:#E9F2FF;font-weight:600}
+.lr-main{padding:30px 0 70px;min-width:0;margin:0!important;max-width:none!important}
+.lr .crumb{font-size:12.5px;color:var(--lr-soft)}
+.lr h1.lr-h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700;color:var(--lr-ink);background:none;-webkit-text-fill-color:currentColor}
+.lr .lede{font-size:17px;color:var(--lr-soft);margin:0 0 1.2em;max-width:900px}
+/* neutralise old wrappers */
+.lr-body .container,.lr-body .main-content,.lr-body .content,.lr-body main,.lr-body article{max-width:none!important;margin:0!important;padding:0!important;
+  background:none!important;box-shadow:none!important;border:0!important;width:auto!important}
+.lr-body section{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+.lr-body .section-panel{display:block!important;animation:none!important}
+.lr-body .card{background:#fff!important;border:1px solid var(--lr-line)!important;box-shadow:none!important;border-radius:4px!important}
+/* typography */
+.lr-body,.lr-body p,.lr-body li,.lr-body td{color:var(--lr-ink)}
+.lr-body h2{font-size:22px!important;margin:2em 0 .5em!important;font-weight:600!important;color:var(--lr-ink)!important;
+  background:none!important;-webkit-text-fill-color:currentColor!important;border:0!important;padding:0!important;font-family:var(--lr-sans)!important}
+.lr-body h3{font-size:17px!important;margin:1.5em 0 .4em!important;font-weight:600!important;color:var(--lr-ink)!important;
+  background:none!important;-webkit-text-fill-color:currentColor!important;border:0!important;padding:0!important;font-family:var(--lr-sans)!important}
+.lr-body h4{color:var(--lr-ink)!important;font-family:var(--lr-sans)!important}
+.lr-body h2::before,.lr-body h2::after,.lr-body h3::before{display:none!important}
+.lr-body p,.lr-body ul,.lr-body ol{max-width:900px}
+/* code: light, like the wiki */
+.lr-body pre,.lr-body .diagram,.lr-body .topology,.lr-body .topology-ascii,.lr-body .code-block{
+  font-family:var(--lr-mono)!important;font-size:13px!important;line-height:1.5!important;background:var(--lr-raised)!important;
+  color:var(--lr-ink)!important;border:1px solid var(--lr-line)!important;border-radius:4px!important;box-shadow:none!important;
+  padding:12px 14px!important;overflow-x:auto!important;white-space:pre!important}
+.lr-body pre code,.lr-body .diagram code{background:none!important;color:inherit!important;padding:0!important}
+.lr-body code{font-family:var(--lr-mono);font-size:.88em;background:var(--lr-raised);color:var(--lr-ink);padding:.1em .35em;border-radius:3px}
+/* syntax classes of the old pages, darkened for a light background */
+.lr-body .cmd,.lr-body .code-keyword,.lr-body .keyword{color:#0747A6!important}
+.lr-body .ip,.lr-body .t-ip{color:#006644!important}
+.lr-body .comment,.lr-body .code-comment{color:#6B778C!important}
+.lr-body .highlight,.lr-body .hl{color:#974F0C!important;background:none!important}
+.lr-body .highlight-green{color:#006644!important;background:#E3FCEF!important}
+.lr-body .highlight-red{color:#BF2600!important;background:#FFEBE6!important}
+.lr-body [class^="t-"],.lr-body [class*=" t-"]{color:#172B4D}
+/* tables */
+.lr-body table{border-collapse:collapse!important;font-size:14px!important;background:#fff!important;box-shadow:none!important;border-radius:0!important}
+.lr-body th{background:var(--lr-raised)!important;color:var(--lr-ink)!important;font-weight:600!important;border:1px solid var(--lr-line)!important}
+.lr-body td{border:1px solid var(--lr-line)!important;background:#fff!important;color:var(--lr-ink)!important}
+.lr-body .table-wrapper{box-shadow:none!important;border:0!important;background:none!important}
+/* boxes */
+.lr-body .info-box,.lr-body .alert,.lr-body .key-takeaway,.lr-body .flow-box,.lr-body .comparison-box{background:#DEEBFF!important;color:var(--lr-ink)!important;
+  border:0!important;border-left:4px solid #0052CC!important;border-radius:4px!important;box-shadow:none!important}
+.lr-body .info-box *,.lr-body .alert *,.lr-body .key-takeaway *{color:var(--lr-ink)}
+.lr-body .info-box.warning,.lr-body .alert-warning,.lr-body .status-warn{background:#FFFAE6!important;border-left-color:#FF991F!important}
+.lr-body .info-box.success,.lr-body .alert-success,.lr-body .status-ok{background:#E3FCEF!important;border-left-color:#00875A!important}
+.lr-body .info-box.danger,.lr-body .alert-danger{background:#FFEBE6!important;border-left-color:#DE350B!important}
+.lr-body .stat-card{background:#fff!important;border:1px solid var(--lr-line)!important;box-shadow:none!important;color:var(--lr-ink)!important}
+.lr-body .stat-card .value{color:#0052CC!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.lr-body .stat-card .label{color:var(--lr-soft)!important}
+.lr-body .badge{background:var(--lr-raised)!important;color:var(--lr-soft)!important;border:1px solid var(--lr-line)!important}
+.lr-body .tab,.lr-body .verif-tab{background:var(--lr-raised)!important;color:var(--lr-ink)!important;border:1px solid var(--lr-line)!important}
+.lr-body .tab.active,.lr-body .verif-tab.active{background:#fff!important;color:#0052CC!important;border-bottom-color:#fff!important}
+.lr-body .tab-content,.lr-body .verif-tab-content{background:#fff!important;border:1px solid var(--lr-line)!important}
+.lr-body .step-num{background:#0052CC!important;color:#fff!important}
+.lr-body img{max-width:100%;height:auto;cursor:zoom-in}
+.lr-foot{border-top:1px solid var(--lr-line);margin-top:40px;padding:20px 0;color:var(--lr-soft);font-size:12.5px;background:none}
+.lr-foot .disc{margin-top:6px}
+#lr-zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:24px}
+#lr-zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+@media (max-width:980px){.lr .page{grid-template-columns:1fr;gap:0}.lr .side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--lr-line);padding:16px 0}.lr h1.lr-h1{font-size:25px}}
+</style>
 </head>
-<body>
+<body class="lr">
+<header class="lr-top"><div class="bar">
+  <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
+  <nav><a href="https://enizaksoy.github.io/#deep-dives">Deep Dives</a><a href="https://enizaksoy.github.io/#field-labs">Field Labs</a><a href="https://enizaksoy.github.io/">Home</a></nav>
+</div></header>
+<div class="page">
+<nav class="side"><div class="lbl">On this page</div><a class="l2" href="#what-this-lab-demonstrates">What This Lab Demonstrates</a><a class="l2" href="#how-it-all-fits-together">How It All Fits Together</a><a class="l2" href="#lab-topology">Lab Topology</a><a class="l2" href="#ip-addressing">IP Addressing</a><a class="l2" href="#ospf-underlay-igp-2">OSPF Underlay IGP</a><a class="l2" href="#ldp-label-distribution-protocol">LDP Label Distribution Protocol</a><a class="l2" href="#mpls-multiprotocol-label-switching">MPLS Multiprotocol Label Switching</a><a class="l2" href="#bgp-l3vpn-control-plane-2">BGP L3VPN Control Plane</a><a class="l2" href="#vrf-virtual-routing-and-forwarding">VRF Virtual Routing and Forwarding</a><a class="l2" href="#full-router-configurations">Full Router Configurations</a><a class="l2" href="#verification-commands-5">Verification Commands</a><a class="l2" href="#node-inventory">Node Inventory</a></nav>
+<main class="lr-main">
+<div class="crumb">OSPF · LDP · MPLS · BGP L3VPN · VRF · Juniper vMX 23.2</div>
+<h1 class="lr-h1">MPLS L3VPN Lab</h1>
+<p class="lede">SP Network - Juniper vMX CML Lab | AS 65000</p>
+<div class="lr-body">
 
-<button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
 
-<nav class="sidebar">
-    <div class="sidebar-header">
-        <h1>MPLS L3VPN Lab</h1>
-        <div class="subtitle">SP Network - Juniper vMX<br>CML Lab | AS 65000</div>
-        <div class="lab-badges">
-            <span class="lab-badge">OSPF</span>
-            <span class="lab-badge">LDP</span>
-            <span class="lab-badge">MPLS</span>
-            <span class="lab-badge">BGP L3VPN</span>
-            <span class="lab-badge">VRF</span>
-            <span class="lab-badge">Juniper vMX 23.2</span>
-        </div>
-    </div>
-    <div class="sidebar-nav">
-        <div class="nav-section-label">Overview</div>
-        <a onclick="showSection('overview')" class="active" data-section="overview">Network Overview</a>
-        <a onclick="showSection('topology')" data-section="topology">Lab Topology</a>
-        <a onclick="showSection('addressing')" data-section="addressing">IP Addressing</a>
 
-        <div class="nav-section-label">Protocols Explained</div>
-        <a onclick="showSection('ospf')" data-section="ospf">OSPF - Underlay IGP</a>
-        <a onclick="showSection('ospf')" data-section="ospf" class="indent">What is OSPF?</a>
-        <a onclick="showSection('ospf')" data-section="ospf" class="indent">Lab Configuration</a>
 
-        <a onclick="showSection('ldp')" data-section="ldp">LDP - Label Distribution</a>
-        <a onclick="showSection('ldp')" data-section="ldp" class="indent">What is LDP?</a>
-        <a onclick="showSection('ldp')" data-section="ldp" class="indent">How LDP Works</a>
-        <a onclick="showSection('ldp')" data-section="ldp" class="indent">Lab Configuration</a>
 
-        <a onclick="showSection('mpls')" data-section="mpls">MPLS - Label Switching</a>
-        <a onclick="showSection('mpls')" data-section="mpls" class="indent">What is MPLS?</a>
-        <a onclick="showSection('mpls')" data-section="mpls" class="indent">Label Stack</a>
-
-        <a onclick="showSection('bgp')" data-section="bgp">BGP L3VPN - VPNv4</a>
-        <a onclick="showSection('bgp')" data-section="bgp" class="indent">Why BGP for VPN?</a>
-        <a onclick="showSection('bgp')" data-section="bgp" class="indent">iBGP Full Mesh</a>
-        <a onclick="showSection('bgp')" data-section="bgp" class="indent">Lab Configuration</a>
-
-        <a onclick="showSection('vrf')" data-section="vrf">VRF - Virtual Routing</a>
-        <a onclick="showSection('vrf')" data-section="vrf" class="indent">What is VRF?</a>
-        <a onclick="showSection('vrf')" data-section="vrf" class="indent">RD & RT Explained</a>
-        <a onclick="showSection('vrf')" data-section="vrf" class="indent">Lab Configuration</a>
-
-        <div class="nav-section-label">Lab Details</div>
-        <a onclick="showSection('configs')" data-section="configs">Router Configurations</a>
-        <a onclick="showSection('verification')" data-section="verification">Verification Commands</a>
-        <a onclick="showSection('inventory')" data-section="inventory">Node Inventory</a>
-    </div>
-    <div class="sidebar-footer">
-        <a href="../index.html">&larr; Back to Portfolio</a><br>
-        Eniz Aksoy | CCIE #23970
-    </div>
-</nav>
 
 <main class="content-area">
 
 <!-- ==================== OVERVIEW ==================== -->
 <div class="section-panel active" id="section-overview">
-    <h1>MPLS L3VPN Lab - SP Network</h1>
-    <p class="subtitle">Building an MPLS backbone with L3VPN services using Juniper vMX on CML</p>
+    
+    
 
-    <h2>What This Lab Demonstrates</h2>
+    <h2 id="what-this-lab-demonstrates">What This Lab Demonstrates</h2>
     <p>This lab builds a complete <strong>MPLS L3VPN service provider network</strong> connecting two sites (KKY and ORT). It covers the full protocol stack required to deliver VPN services over an MPLS backbone:</p>
 
     <div class="grid">
         <div class="card">
-            <h3><span class="badge badge-ospf">OSPF</span> Underlay IGP</h3>
+            <h3 id="ospf-underlay-igp"><span class="badge badge-ospf">OSPF</span> Underlay IGP</h3>
             <p>OSPF Area 0 provides IP reachability between all PE/P routers. This is the foundation - without it, nothing else works.</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-ldp">LDP</span> Label Distribution</h3>
+            <h3 id="ldp-label-distribution"><span class="badge badge-ldp">LDP</span> Label Distribution</h3>
             <p>LDP automatically assigns and distributes MPLS labels to all OSPF-learned prefixes. This creates the Label Switched Paths (LSPs) through the core.</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-mpls">MPLS</span> Label Switching</h3>
+            <h3 id="mpls-label-switching"><span class="badge badge-mpls">MPLS</span> Label Switching</h3>
             <p>MPLS forwards packets based on labels instead of IP lookups. The transport label (from LDP) gets packets across the core; the VPN label (from BGP) identifies the VRF.</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-bgp">BGP</span> L3VPN Control Plane</h3>
+            <h3 id="bgp-l3vpn-control-plane"><span class="badge badge-bgp">BGP</span> L3VPN Control Plane</h3>
             <p>iBGP with VPNv4 address family carries customer routes between PE routers. Each VPN route includes a Route Distinguisher (RD) and Route Target (RT).</p>
         </div>
         <div class="card">
-            <h3><span class="badge badge-vrf">VRF</span> Customer Isolation</h3>
+            <h3 id="vrf-customer-isolation"><span class="badge badge-vrf">VRF</span> Customer Isolation</h3>
             <p>VRF instances on PE routers create isolated routing tables per customer. CE routers peer with their local PE via OSPF inside the VRF.</p>
         </div>
     </div>
 
-    <h2>How It All Fits Together</h2>
+    <h2 id="how-it-all-fits-together">How It All Fits Together</h2>
     <div class="info-box">
         <p><strong>The packet flow from CE1 to CE2:</strong></p>
         <ol>
@@ -362,7 +417,7 @@
 
 <!-- ==================== TOPOLOGY ==================== -->
 <div class="section-panel" id="section-topology">
-    <h2>Lab Topology</h2>
+    <h2 id="lab-topology">Lab Topology</h2>
     <p>The lab simulates a two-site service provider network: <strong>KKY (Site-A)</strong> and <strong>ORT (Site-B)</strong>. The MPLS core has 4 PE routers in a full-mesh, with 2 PEX routers at the edge providing VRF services to customers.</p>
 
     <div class="topology-ascii">
@@ -391,7 +446,7 @@
   <span class="t-link">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
   <span class="t-link">All core links: OSPF Area 0 + LDP + MPLS | iBGP full-mesh VPNv4 (AS 65000) | VRF on PEX nodes</span></div>
 
-    <h3>Device Roles</h3>
+    <h3 id="device-roles">Device Roles</h3>
     <table>
         <tr><th>Device</th><th>Role</th><th>Location</th><th>Description</th></tr>
         <tr><td>PE1-KKY</td><td><span class="badge badge-pe">PE</span></td><td>KKY DC</td><td>Provider Edge - core transit, iBGP VPNv4 peer</td></tr>
@@ -407,11 +462,11 @@
 
 <!-- ==================== ADDRESSING ==================== -->
 <div class="section-panel" id="section-addressing">
-    <h2>IP Addressing</h2>
+    <h2 id="ip-addressing">IP Addressing</h2>
 
     <div class="grid">
         <div class="card">
-            <h3>Loopback Addresses (lo0.0)</h3>
+            <h3 id="loopback-addresses-lo0-0">Loopback Addresses (lo0.0)</h3>
             <table>
                 <tr><th>Router</th><th>Loopback</th><th>Role</th></tr>
                 <tr><td>PE1-KKY</td><td class="ip">10.255.0.1/32</td><td>PE Core</td></tr>
@@ -423,7 +478,7 @@
             </table>
         </div>
         <div class="card">
-            <h3>Point-to-Point Links</h3>
+            <h3 id="point-to-point-links">Point-to-Point Links</h3>
             <table>
                 <tr><th>Link</th><th>Subnet</th></tr>
                 <tr><td>PE1-KKY &harr; PE2-KKY</td><td>10.0.12.0/30</td></tr>
@@ -439,7 +494,7 @@
     </div>
 
     <div class="card">
-        <h3>VRF CUSTOMER-A Addresses</h3>
+        <h3 id="vrf-customer-a-addresses">VRF CUSTOMER-A Addresses</h3>
         <table>
             <tr><th>Interface</th><th>IP Address</th><th>RD</th><th>RT</th></tr>
             <tr><td>PEX1-ORT ge-0/0/1.0</td><td>192.168.1.1/24</td><td>65000:5</td><td>target:65000:100</td></tr>
@@ -452,9 +507,9 @@
 
 <!-- ==================== OSPF ==================== -->
 <div class="section-panel" id="section-ospf">
-    <h2><span class="badge badge-ospf">OSPF</span> Underlay IGP</h2>
+    <h2 id="ospf-underlay-igp-2"><span class="badge badge-ospf">OSPF</span> Underlay IGP</h2>
 
-    <h3>What is OSPF?</h3>
+    <h3 id="what-is-ospf">What is OSPF?</h3>
     <p><strong>Open Shortest Path First (OSPF)</strong> is a link-state routing protocol that builds a complete map of the network topology. Each router floods its link-state advertisements (LSAs) to all other routers, and every router independently calculates the shortest path to every destination using Dijkstra's SPF algorithm.</p>
 
     <div class="info-box">
@@ -467,7 +522,7 @@
         </ul>
     </div>
 
-    <h3>Key OSPF Concepts in This Lab</h3>
+    <h3 id="key-ospf-concepts-in-this-lab">Key OSPF Concepts in This Lab</h3>
     <div class="grid">
         <div class="card">
             <h4>Single Area 0 (Backbone)</h4>
@@ -483,7 +538,7 @@
         </div>
     </div>
 
-    <h3>How OSPF is Configured in Our Lab</h3>
+    <h3 id="how-ospf-is-configured-in-our-lab">How OSPF is Configured in Our Lab</h3>
     <p>Example from <strong>PE1-KKY</strong> - all core-facing interfaces + loopback in Area 0:</p>
 
     <span class="config-label ospf">OSPF - PE1-KKY</span>
@@ -509,7 +564,7 @@ routing-options {
         <strong>Important:</strong> VRF-facing interfaces (ge-0/0/1 on PEX routers) are NOT in the global OSPF instance. They run a separate OSPF process inside the VRF routing instance. This keeps customer routes isolated from the provider core.
     </div>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands">Verification Commands</h3>
     <pre><span class="cmd">show ospf neighbor</span>           <span class="comment">/* Verify adjacencies - should see all direct peers */</span>
 <span class="cmd">show ospf interface brief</span>     <span class="comment">/* Check interface participation */</span>
 <span class="cmd">show ospf database</span>            <span class="comment">/* View the LSDB - every router's LSAs */</span>
@@ -518,9 +573,9 @@ routing-options {
 
 <!-- ==================== LDP ==================== -->
 <div class="section-panel" id="section-ldp">
-    <h2><span class="badge badge-ldp">LDP</span> Label Distribution Protocol</h2>
+    <h2 id="ldp-label-distribution-protocol"><span class="badge badge-ldp">LDP</span> Label Distribution Protocol</h2>
 
-    <h3>What is LDP?</h3>
+    <h3 id="what-is-ldp">What is LDP?</h3>
     <p><strong>Label Distribution Protocol (LDP)</strong> is a protocol that automatically creates MPLS label bindings for IP prefixes learned from the IGP (OSPF in our case). It allows routers to agree on which label to use for forwarding packets toward a destination.</p>
 
     <div class="info-box">
@@ -528,7 +583,7 @@ routing-options {
         Think of labels as "express lane numbers" on a highway. Instead of reading the full destination address at every intersection (IP lookup), each router just reads the lane number (label) and forwards the packet. LDP is how routers agree on which lane number to use for each destination.
     </div>
 
-    <h3>How LDP Works - Step by Step</h3>
+    <h3 id="how-ldp-works-step-by-step">How LDP Works - Step by Step</h3>
     <div class="card">
         <h4>1. Discovery (Hello)</h4>
         <p>LDP sends Hello messages on enabled interfaces (UDP port 646, multicast 224.0.0.2). When two routers discover each other, they become LDP neighbors.</p>
@@ -543,7 +598,7 @@ routing-options {
         <p>Based on received label bindings and the IGP best path, the router builds the <code>mpls.0</code> forwarding table. For each destination prefix, it knows: incoming label &rarr; outgoing label + next-hop.</p>
     </div>
 
-    <h3>LDP Label Operations</h3>
+    <h3 id="ldp-label-operations">LDP Label Operations</h3>
     <table>
         <tr><th>Operation</th><th>Where</th><th>What Happens</th></tr>
         <tr><td><strong>Push</strong></td><td>Ingress PE</td><td>IP packet enters MPLS domain - a label is pushed onto the packet</td></tr>
@@ -555,7 +610,7 @@ routing-options {
         <strong>PHP (Penultimate Hop Popping):</strong> In Junos, the penultimate hop router pops the transport label so the egress PE doesn't have to do two lookups. The egress PE receives the packet with only the VPN label remaining (in L3VPN scenarios) or as a plain IP packet (in basic MPLS).
     </div>
 
-    <h3>How LDP is Configured in Our Lab</h3>
+    <h3 id="how-ldp-is-configured-in-our-lab">How LDP is Configured in Our Lab</h3>
     <p>LDP is enabled on every core-facing interface. Example from <strong>PE1-ORT</strong> (4 core interfaces):</p>
 
     <span class="config-label ldp">LDP - PE1-ORT</span>
@@ -593,7 +648,7 @@ routing-options {
     }
 }</pre>
 
-    <h3>Three Things Required for LDP</h3>
+    <h3 id="three-things-required-for-ldp">Three Things Required for LDP</h3>
     <div class="grid">
         <div class="card">
             <h4>1. <code>family mpls</code> on interface</h4>
@@ -609,7 +664,7 @@ routing-options {
         </div>
     </div>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-2">Verification Commands</h3>
     <pre><span class="cmd">show ldp neighbor</span>         <span class="comment">/* LDP neighbors discovered via Hello */</span>
 <span class="cmd">show ldp session</span>           <span class="comment">/* TCP sessions - should show "Operational" */</span>
 <span class="cmd">show ldp interface</span>         <span class="comment">/* Interfaces running LDP */</span>
@@ -619,9 +674,9 @@ routing-options {
 
 <!-- ==================== MPLS ==================== -->
 <div class="section-panel" id="section-mpls">
-    <h2><span class="badge badge-mpls">MPLS</span> Multiprotocol Label Switching</h2>
+    <h2 id="mpls-multiprotocol-label-switching"><span class="badge badge-mpls">MPLS</span> Multiprotocol Label Switching</h2>
 
-    <h3>What is MPLS?</h3>
+    <h3 id="what-is-mpls">What is MPLS?</h3>
     <p><strong>Multiprotocol Label Switching (MPLS)</strong> is a forwarding mechanism that uses short labels (instead of long IP addresses) to make forwarding decisions. It sits between Layer 2 and Layer 3 - sometimes called "Layer 2.5".</p>
 
     <div class="info-box">
@@ -634,7 +689,7 @@ routing-options {
         </ul>
     </div>
 
-    <h3>The MPLS Label Stack in L3VPN</h3>
+    <h3 id="the-mpls-label-stack-in-l3vpn">The MPLS Label Stack in L3VPN</h3>
     <p>In our lab, a packet from CE1 to CE2 carries <strong>two labels</strong> through the core:</p>
 
     <div class="card">
@@ -657,7 +712,7 @@ routing-options {
   S=1 means "bottom of stack" (last label)</pre>
     </div>
 
-    <h3>Label Operations Per Hop</h3>
+    <h3 id="label-operations-per-hop">Label Operations Per Hop</h3>
     <table>
         <tr><th>Hop</th><th>Router</th><th>Action</th><th>Labels on Packet</th></tr>
         <tr><td>1</td><td>PEX1-ORT (Ingress)</td><td>PUSH transport + VPN label</td><td>[Transport][VPN][IP]</td></tr>
@@ -669,9 +724,9 @@ routing-options {
 
 <!-- ==================== BGP ==================== -->
 <div class="section-panel" id="section-bgp">
-    <h2><span class="badge badge-bgp">BGP</span> L3VPN Control Plane</h2>
+    <h2 id="bgp-l3vpn-control-plane-2"><span class="badge badge-bgp">BGP</span> L3VPN Control Plane</h2>
 
-    <h3>Why BGP for VPN?</h3>
+    <h3 id="why-bgp-for-vpn">Why BGP for VPN?</h3>
     <p><strong>BGP (Border Gateway Protocol)</strong> is used in MPLS L3VPN not for internet routing, but as the <strong>VPN route distribution mechanism</strong>. Specifically, we use the <code>inet-vpn</code> (VPNv4) address family to carry customer routes between PE routers.</p>
 
     <div class="info-box">
@@ -685,7 +740,7 @@ routing-options {
         </ul>
     </div>
 
-    <h3>iBGP Full Mesh</h3>
+    <h3 id="ibgp-full-mesh">iBGP Full Mesh</h3>
     <p>In our lab, all 6 routers (4 PE + 2 PEX) form an <strong>iBGP full mesh</strong> for VPNv4. Every router peers with every other router. This works for small networks but doesn't scale - in production, you'd use <strong>Route Reflectors (RR)</strong>.</p>
 
     <table>
@@ -702,7 +757,7 @@ routing-options {
         <strong>Why full mesh?</strong> iBGP does not re-advertise routes learned from another iBGP peer. So every router needs to hear routes directly from the originator. With Route Reflectors, the RR breaks this rule and re-advertises on behalf of its clients.
     </div>
 
-    <h3>How BGP is Configured in Our Lab</h3>
+    <h3 id="how-bgp-is-configured-in-our-lab">How BGP is Configured in Our Lab</h3>
     <p>Example from <strong>PEX1-ORT</strong> (the VRF-serving router):</p>
 
     <span class="config-label bgp">BGP - PEX1-ORT</span>
@@ -728,7 +783,7 @@ routing-options {
     autonomous-system <span class="highlight">65000</span>;          <span class="comment">/* All routers in same AS */</span>
 }</pre>
 
-    <h3>What BGP VPNv4 Route Looks Like</h3>
+    <h3 id="what-bgp-vpnv4-route-looks-like">What BGP VPNv4 Route Looks Like</h3>
     <div class="card">
         <p>When PEX1-ORT advertises 192.168.1.0/24 from VRF CUSTOMER-A via BGP:</p>
         <pre style="margin:0"><span class="cmd">Prefix:</span>     <span class="highlight">65000:5</span>:192.168.1.0/24    <span class="comment">/* RD:prefix */</span>
@@ -738,7 +793,7 @@ routing-options {
 <span class="cmd">AS Path:</span>    (empty - iBGP within AS 65000)</pre>
     </div>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-3">Verification Commands</h3>
     <pre><span class="cmd">show bgp summary</span>                   <span class="comment">/* Peer states - all should be "Establ" */</span>
 <span class="cmd">show bgp neighbor 10.255.0.6</span>       <span class="comment">/* Detailed peer info with PEX2-ORT */</span>
 <span class="cmd">show route table bgp.l3vpn.0</span>       <span class="comment">/* All VPNv4 routes received via BGP */</span>
@@ -747,16 +802,16 @@ routing-options {
 
 <!-- ==================== VRF ==================== -->
 <div class="section-panel" id="section-vrf">
-    <h2><span class="badge badge-vrf">VRF</span> Virtual Routing and Forwarding</h2>
+    <h2 id="vrf-virtual-routing-and-forwarding"><span class="badge badge-vrf">VRF</span> Virtual Routing and Forwarding</h2>
 
-    <h3>What is VRF?</h3>
+    <h3 id="what-is-vrf">What is VRF?</h3>
     <p><strong>VRF (Virtual Routing and Forwarding)</strong> creates isolated routing tables within a single router. Each VRF has its own RIB (Routing Information Base) and FIB (Forwarding Information Base). This allows a service provider to serve multiple customers on the same infrastructure without their routes mixing.</p>
 
     <div class="info-box">
         <strong>Analogy:</strong> Think of VRFs as separate apartments in the same building. Each apartment has its own address numbering (192.168.1.0/24), completely independent of the other apartments. The hallway (MPLS core) connects them, and the mailman (BGP) knows which apartment to deliver to based on the label (VPN label).
     </div>
 
-    <h3>RD and RT Explained</h3>
+    <h3 id="rd-and-rt-explained">RD and RT Explained</h3>
 
     <div class="grid">
         <div class="card">
@@ -780,7 +835,7 @@ vrf-target target:<span class="highlight">65000:100</span>
         </div>
     </div>
 
-    <h3>How VRF is Configured in Our Lab</h3>
+    <h3 id="how-vrf-is-configured-in-our-lab">How VRF is Configured in Our Lab</h3>
     <p>VRFs are only on the <strong>PEX routers</strong> (PEX1-ORT and PEX2-ORT) since they connect to customer CEs.</p>
 
     <span class="config-label vrf">VRF - PEX1-ORT</span>
@@ -817,7 +872,7 @@ vrf-target target:<span class="highlight">65000:100</span>
     }
 }</pre>
 
-    <h3>VRF Routing Table Flow</h3>
+    <h3 id="vrf-routing-table-flow">VRF Routing Table Flow</h3>
     <div class="card">
         <pre style="margin:0"><span class="cmd">PEX1-ORT VRF CUSTOMER-A routing table (CUSTOMER-A.inet.0):</span>
 
@@ -830,7 +885,7 @@ vrf-target target:<span class="highlight">65000:100</span>
    → Transport: LDP label to reach 10.255.0.6</pre>
     </div>
 
-    <h3>Verification Commands</h3>
+    <h3 id="verification-commands-4">Verification Commands</h3>
     <pre><span class="cmd">show route instance CUSTOMER-A</span>            <span class="comment">/* VRF instance details */</span>
 <span class="cmd">show route table CUSTOMER-A.inet.0</span>        <span class="comment">/* Routes inside the VRF */</span>
 <span class="cmd">ping routing-instance CUSTOMER-A 192.168.2.1</span>  <span class="comment">/* Ping within VRF */</span>
@@ -841,7 +896,7 @@ vrf-target target:<span class="highlight">65000:100</span>
 
 <!-- ==================== ROUTER CONFIGS ==================== -->
 <div class="section-panel" id="section-configs">
-    <h2>Full Router Configurations</h2>
+    <h2 id="full-router-configurations">Full Router Configurations</h2>
     <p>Complete configurations for all routers in the lab. Click each tab to see the config.</p>
 
     <div class="tabs" id="routerTabs">
@@ -857,7 +912,7 @@ vrf-target target:<span class="highlight">65000:100</span>
 
     <!-- PE1-KKY -->
     <div class="tab-content active" id="cfg-pe1kky">
-        <h3>PE1-KKY <span class="badge badge-pe">PE Core</span></h3>
+        <h3 id="pe1-kky-pe-core">PE1-KKY <span class="badge badge-pe">PE Core</span></h3>
         <p>Router ID: 10.255.0.1 | Loopback: 10.255.0.1/32 | Image: jnpr-vmx-vcp-23.2R2.21</p>
         <pre>system {
     host-name PE1-KKY;
@@ -901,7 +956,7 @@ protocols {
 
     <!-- PE2-KKY -->
     <div class="tab-content" id="cfg-pe2kky">
-        <h3>PE2-KKY <span class="badge badge-pe">PE Core</span></h3>
+        <h3 id="pe2-kky-pe-core">PE2-KKY <span class="badge badge-pe">PE Core</span></h3>
         <p>Router ID: 10.255.0.2 | Loopback: 10.255.0.2/32</p>
         <pre>system { host-name PE2-KKY; services { ssh; netconf { ssh; } } }
 interfaces {
@@ -927,7 +982,7 @@ protocols {
 
     <!-- PE1-ORT -->
     <div class="tab-content" id="cfg-pe1ort">
-        <h3>PE1-ORT <span class="badge badge-pe">PE Core</span></h3>
+        <h3 id="pe1-ort-pe-core">PE1-ORT <span class="badge badge-pe">PE Core</span></h3>
         <p>Router ID: 10.255.0.3 | Loopback: 10.255.0.3/32</p>
         <pre>system { host-name PE1-ORT; services { ssh; netconf { ssh; } } }
 interfaces {
@@ -954,7 +1009,7 @@ protocols {
 
     <!-- PE2-ORT -->
     <div class="tab-content" id="cfg-pe2ort">
-        <h3>PE2-ORT <span class="badge badge-pe">PE Core</span></h3>
+        <h3 id="pe2-ort-pe-core">PE2-ORT <span class="badge badge-pe">PE Core</span></h3>
         <p>Router ID: 10.255.0.4 | Loopback: 10.255.0.4/32</p>
         <pre>system { host-name PE2-ORT; services { ssh; netconf { ssh; } } }
 interfaces {
@@ -981,7 +1036,7 @@ protocols {
 
     <!-- PEX1-ORT -->
     <div class="tab-content" id="cfg-pex1ort">
-        <h3>PEX1-ORT <span class="badge badge-pex">PE Edge (VRF)</span></h3>
+        <h3 id="pex1-ort-pe-edge-vrf">PEX1-ORT <span class="badge badge-pex">PE Edge (VRF)</span></h3>
         <p>Router ID: 10.255.0.5 | Loopback: 10.255.0.5/32 | VRF: CUSTOMER-A</p>
         <pre>system { host-name PEX1-ORT; services { ssh; netconf { ssh; } } }
 interfaces {
@@ -1015,7 +1070,7 @@ routing-instances {
 
     <!-- PEX2-ORT -->
     <div class="tab-content" id="cfg-pex2ort">
-        <h3>PEX2-ORT <span class="badge badge-pex">PE Edge (VRF)</span></h3>
+        <h3 id="pex2-ort-pe-edge-vrf">PEX2-ORT <span class="badge badge-pex">PE Edge (VRF)</span></h3>
         <p>Router ID: 10.255.0.6 | Loopback: 10.255.0.6/32 | VRF: CUSTOMER-A</p>
         <pre>system { host-name PEX2-ORT; services { ssh; netconf { ssh; } } }
 interfaces {
@@ -1049,7 +1104,7 @@ routing-instances {
 
     <!-- CE1 -->
     <div class="tab-content" id="cfg-ce1">
-        <h3>CE1 <span class="badge badge-ce">Customer Edge (Alpine)</span></h3>
+        <h3 id="ce1-customer-edge-alpine">CE1 <span class="badge badge-ce">Customer Edge (Alpine)</span></h3>
         <p>Connected to: PEX1-ORT ge-0/0/1 (VRF CUSTOMER-A)</p>
         <pre>hostname CE1
 ip addr add <span class="ip">192.168.1.2/24</span> dev eth0
@@ -1059,7 +1114,7 @@ ip route add default via <span class="ip">192.168.1.1</span></pre>
 
     <!-- CE2 -->
     <div class="tab-content" id="cfg-ce2">
-        <h3>CE2 <span class="badge badge-ce">Customer Edge (Alpine)</span></h3>
+        <h3 id="ce2-customer-edge-alpine">CE2 <span class="badge badge-ce">Customer Edge (Alpine)</span></h3>
         <p>Connected to: PEX2-ORT ge-0/0/1 (VRF CUSTOMER-A)</p>
         <pre>hostname CE2
 ip addr add <span class="ip">192.168.2.2/24</span> dev eth0
@@ -1070,39 +1125,39 @@ ip route add default via <span class="ip">192.168.2.1</span></pre>
 
 <!-- ==================== VERIFICATION ==================== -->
 <div class="section-panel" id="section-verification">
-    <h2>Verification Commands</h2>
+    <h2 id="verification-commands-5">Verification Commands</h2>
     <p>Essential commands to verify each protocol layer is working correctly.</p>
 
     <div class="grid">
         <div class="card">
-            <h3><span class="badge badge-ospf">OSPF</span></h3>
+            <h3 id="ospf"><span class="badge badge-ospf">OSPF</span></h3>
             <pre style="margin:8px 0"><span class="cmd">show ospf neighbor</span>
 <span class="cmd">show ospf interface brief</span>
 <span class="cmd">show ospf database</span>
 <span class="cmd">show route protocol ospf</span></pre>
         </div>
         <div class="card">
-            <h3><span class="badge badge-ldp">LDP</span></h3>
+            <h3 id="ldp"><span class="badge badge-ldp">LDP</span></h3>
             <pre style="margin:8px 0"><span class="cmd">show ldp neighbor</span>
 <span class="cmd">show ldp interface</span>
 <span class="cmd">show ldp session</span>
 <span class="cmd">show ldp database</span></pre>
         </div>
         <div class="card">
-            <h3><span class="badge badge-mpls">MPLS</span></h3>
+            <h3 id="mpls"><span class="badge badge-mpls">MPLS</span></h3>
             <pre style="margin:8px 0"><span class="cmd">show mpls interface</span>
 <span class="cmd">show mpls lsp</span>
 <span class="cmd">show route table mpls.0</span></pre>
         </div>
         <div class="card">
-            <h3><span class="badge badge-bgp">BGP / VPN</span></h3>
+            <h3 id="bgp-vpn"><span class="badge badge-bgp">BGP / VPN</span></h3>
             <pre style="margin:8px 0"><span class="cmd">show bgp summary</span>
 <span class="cmd">show bgp neighbor</span>
 <span class="cmd">show route table bgp.l3vpn.0</span>
 <span class="cmd">show route table CUSTOMER-A.inet.0</span></pre>
         </div>
         <div class="card">
-            <h3><span class="badge badge-vrf">VRF</span></h3>
+            <h3 id="vrf"><span class="badge badge-vrf">VRF</span></h3>
             <pre style="margin:8px 0"><span class="cmd">show route instance CUSTOMER-A</span>
 <span class="cmd">show route table CUSTOMER-A.inet.0</span>
 <span class="cmd">ping routing-instance CUSTOMER-A 192.168.2.1</span>
@@ -1110,7 +1165,7 @@ ip route add default via <span class="ip">192.168.2.1</span></pre>
 <span class="cmd">ping 192.168.2.2 source 192.168.1.2</span></pre>
         </div>
         <div class="card">
-            <h3>General</h3>
+            <h3 id="general">General</h3>
             <pre style="margin:8px 0"><span class="cmd">show interfaces terse</span>
 <span class="cmd">show configuration | display set</span>
 <span class="cmd">show system uptime</span>
@@ -1121,10 +1176,10 @@ ip route add default via <span class="ip">192.168.2.1</span></pre>
 
 <!-- ==================== INVENTORY ==================== -->
 <div class="section-panel" id="section-inventory">
-    <h2>Node Inventory</h2>
+    <h2 id="node-inventory">Node Inventory</h2>
     <p>CML Lab ID: 3923f067-261d-4cbe-9d0c-d471e6ddd42a | 16 Nodes | 23 Links</p>
 
-    <h3>Router Nodes</h3>
+    <h3 id="router-nodes">Router Nodes</h3>
     <table>
         <tr><th>Node</th><th>Role</th><th>Image</th><th>CPU</th><th>RAM</th><th>State</th></tr>
         <tr><td>PE1-KKY-VCP</td><td><span class="badge badge-pe">PE</span></td><td>jnpr-vmx-vcp-23.2R2.21</td><td>1</td><td>1024 MB</td><td style="color:var(--accent-green)">BOOTED</td></tr>
@@ -1143,7 +1198,7 @@ ip route add default via <span class="ip">192.168.2.1</span></pre>
         <tr><td>CE2</td><td><span class="badge badge-ce">CE</span></td><td>alpine-base-3-21-3</td><td>1</td><td>512 MB</td><td style="color:var(--accent-green)">BOOTED</td></tr>
     </table>
 
-    <h3>Data Plane Links</h3>
+    <h3 id="data-plane-links">Data Plane Links</h3>
     <table>
         <tr><th>#</th><th>Node A</th><th>Interface</th><th>IP A</th><th>Node B</th><th>Interface</th><th>IP B</th></tr>
         <tr><td>1</td><td>PE1-KKY</td><td>ge-0/0/0</td><td>10.0.12.1/30</td><td>PE2-KKY</td><td>ge-0/0/0</td><td>10.0.12.2/30</td></tr>
@@ -1161,6 +1216,15 @@ ip route add default via <span class="ip">192.168.2.1</span></pre>
 
 </main>
 
+
+
+
+
+</div>
+<footer class="lr-foot">Field notes · Eniz Aksoy · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
+<div class="disc">Lab notes for education, written with AI assistance. All commands and outputs are from the author's lab. Lab guide only: not an official vendor procedure.</div></footer>
+</main>
+</div>
 <script>
 function showSection(id) {
     document.querySelectorAll('.section-panel').forEach(el => el.classList.remove('active'));
@@ -1201,8 +1265,18 @@ window.addEventListener('load', function() {
 document.querySelector('.content-area').addEventListener('click', function() {
     document.querySelector('.sidebar').classList.remove('open');
 });
+</script><script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.side a'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var i=0;heads.forEach(function(h,k){if(h&&h.getBoundingClientRect().top<120)i=k;});
+    links.forEach(function(a,k){a.classList.toggle('on',k===i);});}
+  addEventListener('scroll',spy,{passive:true});spy();
+  var z=document.createElement('div');z.id='lr-zoom';z.innerHTML='<img alt="">';document.body.appendChild(z);
+  document.querySelectorAll('.lr-main img').forEach(function(im){im.addEventListener('click',function(){z.firstChild.src=im.src;z.style.display='flex';});});
+  z.onclick=function(){z.style.display='none';};
+})();
 </script>
-
-<script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

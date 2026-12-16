@@ -7,68 +7,70 @@
 <meta name="description" content="Versa VOS 23.1.2 as an Inter-AS Option C PE against Cisco IOS XE: eBGP labeled unicast to the ASBR, multihop eBGP VPNv4 to the remote PE, verified set config, host-to-host tests and packet captures showing the MPLS label stacks on the wire.">
 <style>
   :root{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;
-    --font-display:"Bahnschrift","DIN Alternate","Arial Narrow","Haettenschweiler",sans-serif;
-    --font-body:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;
-    --font-mono:"Cascadia Code",Consolas,"SF Mono","JetBrains Mono",ui-monospace,monospace;
-    color-scheme: light;
+    --paper:#FFFFFF; --raised:#F4F5F7; --ink:#172B4D; --soft:#5E6C84; --line:#DFE1E6;
+    --accent:#0052CC; --accent-ink:#0052CC; --code:#F4F5F7; --warn-bg:#FFFAE6; --info-bg:#DEEBFF; --ok-bg:#E3FCEF;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+    /* names used by page-specific rules of the old template */
+    --font-mono:var(--mono); --font-body:var(--sans); --font-display:var(--sans); --slate:#5E6C84; --ink-soft:#5E6C84;
+    --teal:#0052CC; --teal-ink:#0052CC; --copper:#974F0C; --line-strong:#C1C7D0; --paper-raised:#F4F5F7;
   }
-  
-  :root[data-theme="dark"]{
-    --paper:#0B0E12; --paper-raised:#141A20; --ink:#E7EAED; --ink-soft:#AEB7BF;
-    --line:#262E36; --line-strong:#384049; --teal:#2FC7B6; --teal-ink:#7FE0D3;
-    --copper:#E2984F; --slate:#8B96A1; --warn-bg:#2A2015; --ok-bg:#122019; --info-bg:#121A24;}
-  :root[data-theme="light"]{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
-    font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
-  header.top{border-bottom:1px solid var(--line);background:var(--paper-raised)}
-  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .brand{font-family:var(--font-display);font-size:22px;letter-spacing:.5px;color:var(--ink);text-decoration:none}
-  .brand b{color:var(--teal)}
-  header.top nav a{font-family:var(--font-display);font-size:15px;letter-spacing:.4px;color:var(--ink-soft);
-    text-decoration:none;margin-left:20px}
-  header.top nav a:hover{color:var(--teal)}
-  .hero{border-bottom:1px solid var(--line);padding:46px 0 30px}
-  .kicker{font-family:var(--font-mono);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--copper)}
-  h1{font-family:var(--font-display);font-weight:700;font-size:40px;line-height:1.08;margin:.28em 0 .18em;letter-spacing:.3px}
-  .lede{font-size:19px;color:var(--ink-soft);margin:.4em 0 0}
-  .meta{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:16px}
-  article{padding:34px 0 60px}
-  h2{font-family:var(--font-display);font-size:26px;letter-spacing:.3px;margin:1.7em 0 .3em;
-    padding-bottom:.18em;border-bottom:2px solid var(--teal)}
-  h3{font-family:var(--font-display);font-size:19px;letter-spacing:.3px;margin:1.3em 0 .2em;color:var(--ink)}
-  p{margin:.6em 0}
-  a{color:var(--teal-ink)}
-  code{font-family:var(--font-mono);font-size:.86em;background:rgba(128,128,128,.14);padding:.08em .35em;border-radius:4px}
-  pre{font-family:var(--font-mono);font-size:13.5px;line-height:1.5;background:var(--paper-raised);
-    border:1px solid var(--line);border-left:3px solid var(--slate);border-radius:6px;
-    padding:14px 16px;overflow-x:auto;margin:1em 0}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  a{color:var(--accent-ink)}
+  header.top{border-bottom:1px solid var(--line);background:var(--raised)}
+  header.top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+  .brand b{color:#0B7A6F}
+  header.top nav a{font-size:14px;color:var(--soft);text-decoration:none;margin-left:18px}
+  header.top nav a:hover{color:var(--accent)}
+  .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+  /* sidebar */
+  .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;border-right:1px solid var(--line)}
+  .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+  .side a{display:block;padding:4px 12px 4px 10px;color:var(--soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+  .side a.l3{padding-left:24px;font-size:12.5px}
+  .side a:hover{color:var(--ink);background:var(--raised)}
+  .side a.on{color:#0052CC;border-left-color:#0052CC;background:#E9F2FF;font-weight:600}
+  /* main */
+  main{padding:30px 0 70px;min-width:0}
+  .crumb{font-size:12.5px;color:var(--soft);letter-spacing:.02em}
+  h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 .6em;max-width:900px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 22px}
+  .meta span{font-size:12px;background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--soft)}
+  h2{font-size:22px;margin:2em 0 .5em;font-weight:600;color:#172B4D}
+  h3{font-size:17px;margin:1.5em 0 .4em;font-weight:600;color:#172B4D}
+  p,ul,ol{max-width:900px}
+  p{margin:.55em 0}
+  ul,ol{padding-left:1.4em;margin:.5em 0} li{margin:.2em 0}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:3px}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--code);border:1px solid var(--line);
+      border-radius:4px;padding:12px 14px;overflow-x:auto;margin:.8em 0}
   pre code{background:none;padding:0;font-size:inherit}
-  pre b{color:var(--copper);font-weight:700}
-  pre i{color:var(--teal-ink);font-style:normal;font-weight:700}
-  table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
-  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
-  th{background:var(--teal);color:#fff;font-family:var(--font-display);font-weight:600;letter-spacing:.3px}
-  tr:nth-child(even) td{background:rgba(128,128,128,.06)}
-  .call{border-radius:6px;padding:13px 16px;margin:1.2em 0;font-size:15.5px;border-left:4px solid}
-  .call b{font-family:var(--font-display);letter-spacing:.3px}
-  .warn{background:var(--warn-bg);border-color:var(--copper)}
-  .ok{background:var(--ok-bg);border-color:var(--teal)}
-  .info{background:var(--info-bg);border-color:#4a83b8}
-  .toc{font-size:15px;background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:1.4em 0}
-  .toc b{font-family:var(--font-display);letter-spacing:.3px}
-  .toc a{display:inline-block;margin:2px 14px 2px 0;color:var(--ink-soft);text-decoration:none}
-  .toc a:hover{color:var(--teal)}
-  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--slate);font-family:var(--font-mono);font-size:12.5px}
-  .disc{font-family:var(--font-mono);font-size:12px;color:var(--slate);margin-top:8px}
-  @media (max-width:600px){h1{font-size:30px}body{font-size:17px}header.top nav a{margin-left:12px}}
+  pre b{color:#BF2600} pre i{color:var(--accent-ink);font-style:normal;font-weight:700}
+  table{border-collapse:collapse;margin:1em 0;font-size:14px;width:100%}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--raised);font-weight:600;color:#172B4D}
+  .call{border-radius:4px;padding:11px 14px;margin:1em 0;font-size:14.5px;border-left:4px solid;max-width:900px}
+  .warn{background:var(--warn-bg);border-color:#FF991F} .info{background:var(--info-bg);border-color:#0052CC} .ok{background:var(--ok-bg);border-color:#00875A}
+  figure{margin:1.2em 0}
+  figure img,.shot img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;cursor:zoom-in}
+  .shot{margin:.5em 0 1.1em}
+  figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+  details{margin:.8em 0;border:1px solid var(--line);border-radius:4px;background:var(--raised)}
+  details>summary{cursor:pointer;padding:7px 12px;font-size:13.5px;color:var(--accent-ink);font-weight:600}
+  details[open]>summary{border-bottom:1px solid var(--line)}
+  details>pre{margin:0;border:0;border-radius:0}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--soft);font-size:12.5px}
+  footer .disc{margin-top:6px}
+  /* zoom */
+  #zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+  #zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+  @media (max-width:980px){.page{grid-template-columns:1fr;gap:0}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:16px 0}h1{font-size:25px}}
+
+  /* page-specific rules kept from the original */
   pre.cli{font-size:12.5px;line-height:1.45;overflow-x:auto}
   pre.diagram{font-size:12px;line-height:1.3;overflow-x:auto}
   pre .pr{color:var(--slate)}
@@ -79,46 +81,27 @@
   pre .fail{color:#b3261e;font-weight:700}
   pre .cfg{color:#6f2dbd;font-weight:700}
   pre .ann{color:var(--slate);font-style:italic}
-  :root[data-theme="light"] pre .cmd{color:#b3261e}
-  :root[data-theme="light"] pre .png{color:#1e7b1e}
-  :root[data-theme="light"] pre .cfg{color:#6f2dbd}
   .key{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin:.6em 0 1.2em}
   .key span{margin-right:10px}
-  table{font-size:14px}
   table code{font-size:.84em}
-
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="bar">
   <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
   <nav><a href="https://enizaksoy.github.io/#field-labs">Field Labs</a><a href="https://enizaksoy.github.io/">Home</a></nav>
 </div></header>
 
-<div class="hero"><div class="wrap">
-  <div class="kicker">Versa VOS · MPLS L3VPN · Inter-AS Option C</div>
-  <h1>Versa VOS as an Inter-AS Option C PE</h1>
-  <p class="lede">VOS 23.1.2 works as an Inter-AS Option C PE: eBGP labeled unicast to a Cisco ASBR, multihop eBGP VPNv4 to a remote Cisco PE, and an L3VPN VRF with end-to-end forwarding, verified in the lab on 26–27 Oct 2026.</p>
-  <div class="meta">2026-10-27 · VOS 23.1.2 · IOS XE 17.16 · BGP-LU · VPNv4 · packet capture</div>
-</div></div>
+<div class="page"><nav class="side"><div class="lbl">On this page</div><a class="l2" href="#purpose">Purpose</a><a class="l2" href="#reference-topology">Reference Topology</a><a class="l2" href="#prerequisites">Prerequisites</a><a class="l2" href="#configuration">Configuration</a><a class="l3" href="#4a-asbr2-ios-xe">4a. ASBR2 (IOS XE)</a><a class="l3" href="#4b-pe1-ios-xe">4b. PE1 (IOS XE)</a><a class="l3" href="#4c-vos-set-format">4c. VOS (set format)</a><a class="l3" href="#4d-optional-route-target-leaking-to-othe">4d. Optional: route-target leaking to other Cisco VRFs</a><a class="l2" href="#verification">Verification</a><a class="l3" href="#5a-bgp-sessions-and-labels">5a. BGP sessions and labels</a><a class="l3" href="#5b-vrf-red-routes">5b. VRF RED routes</a><a class="l3" href="#5c-data-plane">5c. Data plane</a><a class="l3" href="#5d-how-to-read-the-label-stack">5d. How to read the label stack</a><a class="l3" href="#5e-full-command-outputs">5e. Full command outputs</a><a class="l3" href="#5f-host-to-host-tests-and-packet-capture">5f. Host-to-host tests and packet captures</a><a class="l2" href="#known-limitations-caveats">Known limitations / caveats</a></nav><main><div class="crumb">Versa VOS · MPLS L3VPN · Inter-AS Option C</div><h1>Versa VOS as an Inter-AS Option C PE</h1><p class="lede">VOS 23.1.2 works as an Inter-AS Option C PE: eBGP labeled unicast to a Cisco ASBR, multihop eBGP VPNv4 to a remote Cisco PE, and an L3VPN VRF with end-to-end forwarding, verified in the lab on 26–27 Oct 2026.</p><div class="meta"><span>2026-10-27</span><span>VOS 23.1.2</span><span>IOS XE 17.16</span><span>BGP-LU</span><span>VPNv4</span><span>packet capture</span></div>
 
-<article><div class="wrap">
-
-  <div class="toc"><b>On this page</b><br>
-    <a href="#purpose">Purpose</a>
-    <a href="#reference-topology">Reference Topology</a>
-    <a href="#prerequisites">Prerequisites</a>
-    <a href="#configuration">Configuration</a>
-    <a href="#verification">Verification</a>
-    <a href="#known-limitations-caveats">Known limitations / caveats</a>
-  </div>
-  <div class="key"><b>CLI colour key</b> &nbsp; <span class="cmd" style="color:#ff7b72;font-weight:700">command typed</span><span class="lbl" style="background:#ffe66d;color:#1b1b1b;font-weight:700;border-radius:3px;padding:0 3px">label / next-hop / RT</span> <span style="color:#7ee787">ping and traceroute results</span><span style="color:#d2a8ff;font-weight:700">key configuration knob</span></div>
+  
+  <div class="key"><b>CLI colour key</b> &nbsp; <span style="color:#b3261e;font-weight:700">command typed</span><span class="lbl" style="background:#ffe66d;color:#1b1b1b;font-weight:700;border-radius:3px;padding:0 3px">label / next-hop / RT</span> <span style="color:#1e7b1e">ping and traceroute results</span><span style="color:#6f2dbd;font-weight:700">key configuration knob</span></div>
   <div class="call info"><b>Source files:</b> the VOS set config, verbatim CLI outputs, both packet captures and a colour-coded Word/PDF copy are in the repo <a href="https://github.com/Enizaksoy/Versa-VOS-InterAS-OptionC-BGP-LU-Lab">Versa-VOS-InterAS-OptionC-BGP-LU-Lab</a>. Management addresses are replaced with placeholders; all other addresses are the lab's private ranges.</div>
   <h2 id="purpose">Purpose</h2>
   <p>This article shows how to run a standalone VOS appliance as an Inter-AS Option C PE against Cisco IOS XE. VOS exchanges BGP labeled unicast (BGP-LU) with a Cisco ASBR over a plain Ethernet link and runs a multihop eBGP VPNv4 session to a remote Cisco PE in another AS. One customer VRF (RED) is used to prove end-to-end L3VPN forwarding and to document the label stacks on the wire. The configuration was verified on VOS 23.1.2 (builds 23.1.2-J and 23.1.2-B, commit d43d52f), configured from the CLI without Director, against Cisco Catalyst 8000V IOS XE 17.16.01a, on 26–27 Oct 2026. EVPN is out of scope.</p>
   <h2 id="reference-topology">Reference Topology</h2>
   <p>Three ASes: AS 65001 and AS 65002 are Cisco IOS XE with IS-IS + LDP inside each AS and iBGP-LU with next-hop-self; VOS is the only node in AS 65003.</p>
-  <pre class="diagram"><code>            AS 65001                            AS 65002
+  <details><summary>Show full output (29 lines)</summary><pre class="diagram"><code>            AS 65001                            AS 65002
   +---------------------------+       +---------------------------+
   |  PE1 ----------- ASBR1    |       |  ASBR2 ----------- PE2    |
   |  1.1.1.1        2.2.2.2   |=======|  3.3.3.3         4.4.4.4  |
@@ -146,7 +129,7 @@
 
 Service session:  PE1 lo0 1.1.1.1 &lt;---- multihop eBGP VPNv4 (lo0 to lo0) ----&gt; VOS lo0 5.5.5.5
 Label path:       PE1 learns 5.5.5.5/32 via iBGP-LU from ASBR1, ASBR1 via eBGP-LU from ASBR2, ASBR2 via eBGP-LU from VOS
-VRF RED loopbacks: PE1 Lo101 192.168.101.1/32, PE2 Lo101 192.168.101.2/32</code></pre>
+VRF RED loopbacks: PE1 Lo101 192.168.101.1/32, PE2 Lo101 192.168.101.2/32</code></pre></details>
   <p><b>Host connections</b></p>
   <table>
     <tr><th>Host</th><th>Attached to</th><th>IP address</th><th>Gateway</th><th>VRF (RD)</th><th>Route target</th></tr>
@@ -231,7 +214,7 @@ vrf definition RED
   <span class="cfg">route-target import 65000:1</span></code></pre>
   <h3 id="4c-vos-set-format">4c. VOS (set format)</h3>
   <p>The complete L3VPN-relevant VOS configuration is below; this is the verified set.</p>
-  <pre class="cli"><code>set interfaces lo0 unit 0 family inet address 5.5.5.5
+  <details><summary>Show full output (40 lines)</summary><pre class="cli"><code>set interfaces lo0 unit 0 family inet address 5.5.5.5
 set interfaces vni-0/0 enable true
 set interfaces vni-0/0 unit 100 vlan-id 100
 set interfaces vni-0/0 unit 100 family inet address 192.168.105.1/24
@@ -270,7 +253,7 @@ set orgs org LAB appliance-owner
 set orgs org LAB available-routing-instances [ CORE RED ]
 set orgs org LAB <span class="cfg">owned-routing-instances</span> [ CORE RED ]
 set orgs org LAB <span class="cfg">traffic-identification</span> using [ lo0.0 vni-0/0.100 vni-0/1.0 vni-0/3.0 ]
-set orgs org-services LAB objects <span class="cfg">zones MPLS-ZONE</span> interface-list [ lo0.0 vni-0/0.100 vni-0/1.0 vni-0/3.0 ]</code></pre>
+set orgs org-services LAB objects <span class="cfg">zones MPLS-ZONE</span> interface-list [ lo0.0 vni-0/0.100 vni-0/1.0 vni-0/3.0 ]</code></pre></details>
   <p>What each block does:</p>
   <ul>
     <li><code>interfaces</code>: <code>family mpls</code> on vni-0/1 unit 0 enables MPLS on the Ethernet link to ASBR2. The loopback address is entered without a prefix length.</li>
@@ -350,7 +333,7 @@ B     192.168.107.0/24 [20/0] via <span class="lbl">5.5.5.5</span>, 00:10:26</co
   <h3 id="5e-full-command-outputs">5e. Full command outputs</h3>
   <p>Raw console outputs from the verified lab, one block per device; only pagination commands, timestamps and the management address were removed.</p>
   <p>VOS:</p>
-  <pre class="cli"><code><span class="pr">admin@versa-cli&gt; </span><span class="cmd">show bgp neighbor brief | nomore</span>
+  <details><summary>Show full output (106 lines)</summary><pre class="cli"><code><span class="pr">admin@versa-cli&gt; </span><span class="cmd">show bgp neighbor brief | nomore</span>
 routing-instance: CORE
 
 Neighbor        V  MsgRcvd   MsgSent    Uptime     State/PfxRcd  PfxSent AS
@@ -455,9 +438,9 @@ Routing entry for 192.168.107.0/24
 
 <span class="png">--- 10.2.35.1 ping statistics ---</span>
 <span class="png sum">3 packets transmitted, 3 received, 0% packet loss, time 2002ms</span>
-<span class="png">rtt min/avg/max/mdev = 1.672/1.865/1.983/0.146 ms</span></code></pre>
+<span class="png">rtt min/avg/max/mdev = 1.672/1.865/1.983/0.146 ms</span></code></pre></details>
   <p>ASBR2:</p>
-  <pre class="cli"><code><span class="pr">ASBR2#</span><span class="cmd">show bgp ipv4 unicast summary | begin Neighbor</span>
+  <details><summary>Show full output (38 lines)</summary><pre class="cli"><code><span class="pr">ASBR2#</span><span class="cmd">show bgp ipv4 unicast summary | begin Neighbor</span>
 Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 4.4.4.4         4        65002      96     102       13    0    0 01:26:11        0
 10.0.23.1       4        65001      97     100       13    0    0 01:26:18        1
@@ -494,9 +477,9 @@ Routing entry for 5.5.5.5/32
 <span class="png">Sending 3, 100-byte ICMP Echos to 5.5.5.5, timeout is 2 seconds:</span>
 <span class="png">Packet sent with a source address of 3.3.3.3</span>
 <span class="png">...</span>
-<span class="fail">Success rate is 0 percent (0/3)</span></code></pre>
+<span class="fail">Success rate is 0 percent (0/3)</span></code></pre></details>
   <p>PE1:</p>
-  <pre class="cli"><code><span class="pr">PE1#</span><span class="cmd">show bgp ipv4 unicast | begin Network</span>
+  <details><summary>Show full output (39 lines)</summary><pre class="cli"><code><span class="pr">PE1#</span><span class="cmd">show bgp ipv4 unicast | begin Network</span>
      Network          Next Hop            Metric LocPrf Weight Path
  r&gt;i  1.1.1.1/32       2.2.2.2                 20    100      0 i
  *&gt;i  4.4.4.4/32       2.2.2.2                 20    100      0 65002 i
@@ -534,9 +517,9 @@ B     192.168.107.0/24 [20/0] via <span class="lbl">5.5.5.5</span>, 00:38:10
 <span class="png">  1 10.1.12.2 [MPLS: Labels 2003/24706 Exp 0] 6 msec</span>
 <span class="png">  2 10.0.23.2 [MPLS: Labels 3004/24706 Exp 0] 5 msec</span>
 <span class="fail">  3  *</span>
-<span class="png">  4 192.168.107.10 5 msec</span></code></pre>
+<span class="png">  4 192.168.107.10 5 msec</span></code></pre></details>
   <p>Host C:</p>
-  <pre class="cli"><code><span class="pr">host-c:~$ </span><span class="cmd">ip -4 addr show eth0 | grep inet; ip route</span>
+  <details><summary>Show full output (28 lines)</summary><pre class="cli"><code><span class="pr">host-c:~$ </span><span class="cmd">ip -4 addr show eth0 | grep inet; ip route</span>
     inet 192.168.107.10/24 scope global eth0
 default via 192.168.107.1 dev eth0
 192.168.107.0/24 dev eth0 scope link  src 192.168.107.10
@@ -563,11 +546,11 @@ default via 192.168.107.1 dev eth0
 <span class="png"> 1  192.168.107.1  0.923 ms</span>
 <span class="png"> 2  10.2.35.1  7.075 ms</span>
 <span class="png"> 3  10.0.23.1  4.568 ms</span>
-<span class="png"> 4  192.168.101.1  71.877 ms</span></code></pre>
+<span class="png"> 4  192.168.101.1  71.877 ms</span></code></pre></details>
   <h3 id="5f-host-to-host-tests-and-packet-capture">5f. Host-to-host tests and packet captures</h3>
   <p>Host C (behind VOS) and Host A / Host B (behind the Cisco PEs) reach each other with 0% loss in both directions, and the captures on the VOS–ASBR2 and ASBR1–ASBR2 links show the expected two-label stacks on the wire. These tests use the RT leaking from section 4d (RED imports 65000:30 and 65000:40).</p>
   <p><b>Host C → Host A and Host B</b></p>
-  <pre class="cli"><code><span class="pr">host-c:~$ </span><span class="cmd">ip -4 addr show eth0 | grep inet</span>
+  <details><summary>Show full output (35 lines)</summary><pre class="cli"><code><span class="pr">host-c:~$ </span><span class="cmd">ip -4 addr show eth0 | grep inet</span>
     inet 192.168.107.10/24 scope global eth0
 <span class="pr">host-c:~$ </span><span class="cmd">ping -c 4 172.16.30.10</span>
 <span class="png">PING 172.16.30.10 (172.16.30.10): 56 data bytes</span>
@@ -601,10 +584,10 @@ default via 192.168.107.1 dev eth0
 <span class="png"> 5  10.1.12.2  6.486 ms</span><span class="ann">          (ASBR1)</span>
 <span class="png"> 6  10.0.23.2  6.388 ms</span><span class="ann">          (ASBR2)</span>
 <span class="png"> 7  172.16.40.1  21.286 ms</span><span class="ann">       (PE2 Gi3, VRF VLAN40)</span>
-<span class="png"> 8  172.16.40.10  5.489 ms</span><span class="ann">       (Host B)</span></code></pre>
+<span class="png"> 8  172.16.40.10  5.489 ms</span><span class="ann">       (Host B)</span></code></pre></details>
   <p>The Host B path hairpins through PE1 because VOS has a VPNv4 session only with PE1: PE1 imports 172.16.40.0/24 (RT 65000:40) into VRF VLAN30 and re-exports it with RT 65000:30 and itself as next hop, which is the copy VOS installs. A VPNv4 session to PE2 (or a route reflector) would give the direct path.</p>
   <p><b>Host A → Host C and Host B → Host C</b></p>
-  <pre class="cli"><code><span class="pr">host-a:~$ </span><span class="cmd">ip -4 addr show eth0 | grep inet</span>
+  <details><summary>Show full output (41 lines)</summary><pre class="cli"><code><span class="pr">host-a:~$ </span><span class="cmd">ip -4 addr show eth0 | grep inet</span>
     inet 172.16.30.10/24 scope global eth0
 <span class="pr">host-a:~$ </span><span class="cmd">ip route</span>
 default via 172.16.30.1 dev eth0
@@ -644,7 +627,7 @@ default via 172.16.30.1 dev eth0
 <span class="png"> 5  10.1.12.2  13.568 ms</span><span class="ann">         (ASBR1)</span>
 <span class="png"> 6  10.0.23.2  8.785 ms</span><span class="ann">          (ASBR2)</span>
 <span class="fail"> 7  *                            (VOS)</span>
-<span class="png"> 8  192.168.107.10  4.717 ms</span><span class="ann">     (Host C)</span></code></pre>
+<span class="png"> 8  192.168.107.10  4.717 ms</span><span class="ann">     (Host C)</span></code></pre></details>
   <p><b>Capture on the VOS–ASBR2 link (VOS vni-0/1 ↔ ASBR2 Gi1)</b> while Host C pinged Host A, Host B and PE1 Lo101. Every frame is plain Ethernet 0x8847; no GRE or IP tunnel header.</p>
   <table>
     <tr><th>Direction</th><th>Flow</th><th>Label stack on the wire</th><th>Meaning</th></tr>
@@ -698,7 +681,7 @@ Internet Control Message Protocol
 34  <span class="lbl">3004</span>,<span class="lbl">24706</span>  192.168.101.1   192.168.107.10  0</code></pre>
   <p>The transport labels match ASBR2's own tables in 5e: <code>show bgp ipv4 unicast labels</code> lists 1.1.1.1/32 in 3002 / out 2000, 4.4.4.4/32 in 3001, 5.5.5.5/32 in 3004 / imp-null, and <code>show mpls forwarding-table</code> shows 3002 → 2000 via Gi3 and 3004 → Pop Label via Gi1.</p>
   <p><b>VOS view of the two labels.</b> The advertised Host C prefix carries VPN label 24706, the label seen on every frame coming back from ASBR2; the Host B prefix is received from PE1 (next hop 1.1.1.1, label 1012, AS path 65001 65002), which is why Host C to Host B traffic goes to PE1 first.</p>
-  <pre class="cli"><code><span class="pr">admin@versa-cli&gt; </span><span class="cmd">show route table l3vpn.ipv4.unicast routing-instance CORE advertising-protocol bgp 192.168.107.0/24 exact | nomore</span>
+  <details><summary>Show full output (30 lines)</summary><pre class="cli"><code><span class="pr">admin@versa-cli&gt; </span><span class="cmd">show route table l3vpn.ipv4.unicast routing-instance CORE advertising-protocol bgp 192.168.107.0/24 exact | nomore</span>
 
 Routes for Routing instance : CORE  AFI: ipv4  SAFI: unicast
 
@@ -727,7 +710,7 @@ Routing entry for 172.16.40.0/24
    Origin             : Incomplete
    MED                : 0
    Extended community : <span class="lbl">target:65000:40</span>
-   Best               : true</code></pre>
+   Best               : true</code></pre></details>
   <h2 id="known-limitations-caveats">Known limitations / caveats</h2>
   <p>Transit L3VPN traffic works; the open items below were observed in the same lab.</p>
   <ol>
@@ -738,12 +721,23 @@ Routing entry for 172.16.40.0/24
     <li>VOS's loopback is not pingable from outside; use an interface or host address for reachability tests. Observed evidence: ASBR2 ping 5.5.5.5 source 3.3.3.3 gives 0/3, while BGP-LU on that same loopback is Established and labeled traffic to it is forwarded.</li>
   </ol>
 
-</div></article>
-
-<footer><div class="wrap">
+<footer><div>
   Field notes · Eniz Aksoy · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
   <div class="disc">Lab notes for education. Management addresses and credentials are placeholders; the routing addresses are private lab ranges — substitute your own environment's values.</div>
-</div></footer>
+</div></footer></main></div>
+
+
 <script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<div id="zoom"><img alt=""></div>
+<script>
+const links=[...document.querySelectorAll('.side a')];
+const heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+function spy(){let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});
+ links.forEach((a,k)=>a.classList.toggle('on',k===i));}
+addEventListener('scroll',spy,{passive:true});spy();
+const z=document.getElementById('zoom');
+document.querySelectorAll('main img').forEach(im=>im.onclick=()=>{z.firstElementChild.src=im.src;z.style.display='flex'});
+z.onclick=()=>z.style.display='none';
+</script>
 </body>
 </html>

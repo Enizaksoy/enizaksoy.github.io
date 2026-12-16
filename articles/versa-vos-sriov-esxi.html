@@ -7,96 +7,87 @@
 <meta name="description" content="Step-by-step SR-IOV for Versa VOS on vCenter 8.0.3 / ESXi 7.0 U3 with an Intel X540: host VFs, the VM passthrough adapter, verification inside VOS and on ESXi, the gotchas, and a lab comparison with VMXNET3 (9.4 Gbps line rate vs 7.5-8.3 Gbps).">
 <style>
   :root{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;
-    --font-display:"Bahnschrift","DIN Alternate","Arial Narrow","Haettenschweiler",sans-serif;
-    --font-body:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;
-    --font-mono:"Cascadia Code",Consolas,"SF Mono","JetBrains Mono",ui-monospace,monospace;
-    color-scheme: light;
+    --paper:#FFFFFF; --raised:#F4F5F7; --ink:#172B4D; --soft:#5E6C84; --line:#DFE1E6;
+    --accent:#0052CC; --accent-ink:#0052CC; --code:#F4F5F7; --warn-bg:#FFFAE6; --info-bg:#DEEBFF; --ok-bg:#E3FCEF;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+    /* names used by page-specific rules of the old template */
+    --font-mono:var(--mono); --font-body:var(--sans); --font-display:var(--sans); --slate:#5E6C84; --ink-soft:#5E6C84;
+    --teal:#0052CC; --teal-ink:#0052CC; --copper:#974F0C; --line-strong:#C1C7D0; --paper-raised:#F4F5F7;
   }
-  :root[data-theme="dark"]{
-    --paper:#0B0E12; --paper-raised:#141A20; --ink:#E7EAED; --ink-soft:#AEB7BF;
-    --line:#262E36; --line-strong:#384049; --teal:#2FC7B6; --teal-ink:#7FE0D3;
-    --copper:#E2984F; --slate:#8B96A1; --warn-bg:#2A2015; --ok-bg:#122019; --info-bg:#121A24;}
-  :root[data-theme="light"]{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
-    font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
-  header.top{border-bottom:1px solid var(--line);background:var(--paper-raised)}
-  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .brand{font-family:var(--font-display);font-size:22px;letter-spacing:.5px;color:var(--ink);text-decoration:none}
-  .brand b{color:var(--teal)}
-  header.top nav a{font-family:var(--font-display);font-size:15px;letter-spacing:.4px;color:var(--ink-soft);
-    text-decoration:none;margin-left:20px}
-  header.top nav a:hover{color:var(--teal)}
-  .hero{border-bottom:1px solid var(--line);padding:46px 0 30px}
-  .kicker{font-family:var(--font-mono);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--copper)}
-  h1{font-family:var(--font-display);font-weight:700;font-size:40px;line-height:1.08;margin:.28em 0 .18em;letter-spacing:.3px}
-  .lede{font-size:19px;color:var(--ink-soft);margin:.4em 0 0}
-  .meta{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:16px}
-  article{padding:34px 0 60px}
-  h2{font-family:var(--font-display);font-size:26px;letter-spacing:.3px;margin:1.7em 0 .3em;
-    padding-bottom:.18em;border-bottom:2px solid var(--teal)}
-  h3{font-family:var(--font-display);font-size:19px;letter-spacing:.3px;margin:1.3em 0 .2em;color:var(--ink)}
-  p{margin:.6em 0}
-  a{color:var(--teal-ink)}
-  code{font-family:var(--font-mono);font-size:.86em;background:rgba(128,128,128,.14);padding:.08em .35em;border-radius:4px}
-  pre{font-family:var(--font-mono);font-size:13.5px;line-height:1.5;background:var(--paper-raised);
-    border:1px solid var(--line);border-left:3px solid var(--slate);border-radius:6px;
-    padding:14px 16px;overflow-x:auto;margin:1em 0}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  a{color:var(--accent-ink)}
+  header.top{border-bottom:1px solid var(--line);background:var(--raised)}
+  header.top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+  .brand b{color:#0B7A6F}
+  header.top nav a{font-size:14px;color:var(--soft);text-decoration:none;margin-left:18px}
+  header.top nav a:hover{color:var(--accent)}
+  .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+  /* sidebar */
+  .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;border-right:1px solid var(--line)}
+  .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+  .side a{display:block;padding:4px 12px 4px 10px;color:var(--soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+  .side a.l3{padding-left:24px;font-size:12.5px}
+  .side a:hover{color:var(--ink);background:var(--raised)}
+  .side a.on{color:#0052CC;border-left-color:#0052CC;background:#E9F2FF;font-weight:600}
+  /* main */
+  main{padding:30px 0 70px;min-width:0}
+  .crumb{font-size:12.5px;color:var(--soft);letter-spacing:.02em}
+  h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 .6em;max-width:900px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 22px}
+  .meta span{font-size:12px;background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--soft)}
+  h2{font-size:22px;margin:2em 0 .5em;font-weight:600;color:#172B4D}
+  h3{font-size:17px;margin:1.5em 0 .4em;font-weight:600;color:#172B4D}
+  p,ul,ol{max-width:900px}
+  p{margin:.55em 0}
+  ul,ol{padding-left:1.4em;margin:.5em 0} li{margin:.2em 0}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:3px}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--code);border:1px solid var(--line);
+      border-radius:4px;padding:12px 14px;overflow-x:auto;margin:.8em 0}
   pre code{background:none;padding:0;font-size:inherit}
-  pre b{color:var(--copper);font-weight:700}
-  pre i{color:var(--teal-ink);font-style:normal;font-weight:700}
-  table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
-  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
-  th{background:var(--teal);color:#fff;font-family:var(--font-display);font-weight:600;letter-spacing:.3px}
-  tr:nth-child(even) td{background:rgba(128,128,128,.06)}
-  .call{border-radius:6px;padding:13px 16px;margin:1.2em 0;font-size:15.5px;border-left:4px solid}
-  .call b{font-family:var(--font-display);letter-spacing:.3px}
-  .warn{background:var(--warn-bg);border-color:var(--copper)}
-  .ok{background:var(--ok-bg);border-color:var(--teal)}
-  .info{background:var(--info-bg);border-color:#4a83b8}
-  .toc{font-size:15px;background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:1.4em 0}
-  .toc b{font-family:var(--font-display);letter-spacing:.3px}
-  .toc a{display:inline-block;margin:2px 14px 2px 0;color:var(--ink-soft);text-decoration:none}
-  .toc a:hover{color:var(--teal)}
-  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--slate);font-family:var(--font-mono);font-size:12.5px}
-  .disc{font-family:var(--font-mono);font-size:12px;color:var(--slate);margin-top:8px}
-  @media (max-width:600px){h1{font-size:30px}body{font-size:17px}header.top nav a{margin-left:12px}}
-  figure{margin:1.4em 0;text-align:center}
-  figure img{max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;display:block;margin:0 auto}
-  figcaption{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:8px;text-align:left;line-height:1.5}
+  pre b{color:#BF2600} pre i{color:var(--accent-ink);font-style:normal;font-weight:700}
+  table{border-collapse:collapse;margin:1em 0;font-size:14px;width:100%}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--raised);font-weight:600;color:#172B4D}
+  .call{border-radius:4px;padding:11px 14px;margin:1em 0;font-size:14.5px;border-left:4px solid;max-width:900px}
+  .warn{background:var(--warn-bg);border-color:#FF991F} .info{background:var(--info-bg);border-color:#0052CC} .ok{background:var(--ok-bg);border-color:#00875A}
+  figure{margin:1.2em 0}
+  figure img,.shot img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;cursor:zoom-in}
+  .shot{margin:.5em 0 1.1em}
+  figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+  details{margin:.8em 0;border:1px solid var(--line);border-radius:4px;background:var(--raised)}
+  details>summary{cursor:pointer;padding:7px 12px;font-size:13.5px;color:var(--accent-ink);font-weight:600}
+  details[open]>summary{border-bottom:1px solid var(--line)}
+  details>pre{margin:0;border:0;border-radius:0}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--soft);font-size:12.5px}
+  footer .disc{margin-top:6px}
+  /* zoom */
+  #zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+  #zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+  @media (max-width:980px){.page{grid-template-columns:1fr;gap:0}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:16px 0}h1{font-size:25px}}
+
+  /* page-specific rules kept from the original */
   .danger{background:var(--warn-bg);border-color:#E05252}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="bar">
   <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
   <nav><a href="https://enizaksoy.github.io/#field-labs">Field Labs</a><a href="https://enizaksoy.github.io/">Home</a></nav>
 </div></header>
 
-<div class="hero"><div class="wrap">
-  <div class="kicker">Versa VOS · VMware vSphere · SR-IOV</div>
-  <h1>Enabling SR-IOV for Versa VOS on VMware vSphere (vCenter and ESXi)</h1>
-  <p class="lede">With an Intel X540 virtual function handed to the VM, one VOS LAN/WAN pair carried 9.4 Gbps of TCP at 10GbE line rate with zero VOS drops; the same VM on VMXNET3 reached 7.5&ndash;8.3 Gbps and dropped on TX. This lab shows the host, VM and VOS steps, the outputs that prove the VF is in use, and what SR-IOV costs you in vSphere features.</p>
-  <div class="meta">2026-11-12 · VOS 22.1.4-GA · ESXi 7.0 U3 (build 21424296) · vCenter 8.0.3 (build 24022515) · Intel X540-AT2 (ixgben / ixgbevf) · SR-IOV · DPDK · VMXNET3</div>
-</div></div>
-
-<article><div class="wrap">
+<div class="page"><nav class="side"><div class="lbl">On this page</div><a class="l2" href="#what">What SR-IOV is</a><a class="l2" href="#when">Why and when</a><a class="l2" href="#prereq">Prerequisites</a><a class="l2" href="#vfcount">How many VFs you need</a><a class="l2" href="#step1">Step 1: Enable virtual functions on the host NIC</a><a class="l3" href="#sr-iov-capable-ports">SR-IOV capable ports</a><a class="l3" href="#driver-parameters">Driver parameters</a><a class="l3" href="#vfs-on-one-port">VFs on one port</a><a class="l2" href="#step2">Step 2: Add an SR-IOV adapter to the VOS VM</a><a class="l2" href="#step3">Step 3: Verify inside VOS</a><a class="l3" href="#1-the-vf-is-visible-and-dpdk-claimed-it-vos-shell">1. The VF is visible and DPDK claimed it (VOS shell)</a><a class="l3" href="#2-map-each-vni-to-its-mac-vos-cli">2. Map each vni to its MAC (VOS CLI)</a><a class="l3" href="#3-run-traffic-and-check-the-counters">3. Run traffic and check the counters</a><a class="l3" href="#4-cross-check-on-the-esxi-side">4. Cross-check on the ESXi side</a><a class="l2" href="#gotchas">Gotchas</a><a class="l3" href="#lab-findings">Lab findings</a><a class="l2" href="#lab">Test bed</a><a class="l2" href="#results">Results</a><a class="l3" href="#forwarded-rate-all-four-cells">Forwarded rate, all four cells</a><a class="l3" href="#vos-drops-per-20-s-test-tx-rx">VOS drops per 20 s test (TX / RX)</a><a class="l3" href="#poller-cpu-cost-per-packet">Poller CPU cost per packet</a><a class="l3" href="#tcp-8-streams-20-s">TCP, 8 streams, 20 s</a><a class="l3" href="#latency-under-load-and-impact-on-other-vms">Latency under load and impact on other VMs</a><a class="l2" href="#cli">Useful CLI</a><a class="l2" href="#caveats">Caveats</a><a class="l2" href="#summary">Summary</a><a class="l2" href="#refs">References</a></nav><main><div class="crumb">Versa VOS · VMware vSphere · SR-IOV</div><h1>Enabling SR-IOV for Versa VOS on VMware vSphere (vCenter and ESXi)</h1><p class="lede">With an Intel X540 virtual function handed to the VM, one VOS LAN/WAN pair carried 9.4 Gbps of TCP at 10GbE line rate with zero VOS drops; the same VM on VMXNET3 reached 7.5&ndash;8.3 Gbps and dropped on TX. This lab shows the host, VM and VOS steps, the outputs that prove the VF is in use, and what SR-IOV costs you in vSphere features.</p><div class="meta"><span>2026-11-12</span><span>VOS 22.1.4-GA</span><span>ESXi 7.0 U3 (build 21424296)</span><span>vCenter 8.0.3 (build 24022515)</span><span>Intel X540-AT2 (ixgben / ixgbevf)</span><span>SR-IOV</span><span>DPDK</span><span>VMXNET3</span></div>
 
 <div class="call danger"><b>Lab results only.</b> Every number on this page comes from one lab setup built by the author: one ESXi host, one VOS VM, one 20-second run per test (n=1). These are not official Versa Networks performance figures, they have not been validated by any vendor, and they are not sizing guidance. For sizing, use Versa's published specifications.</div>
 <p><b>Method:</b> written with AI assistance; all commands and outputs are from the author's lab (9 Nov 2026).<br>
 <b>Applies to:</b> VOS 22.1.4 and later · ESXi 7.0 U3 and later.<br>
 <b>Tested on:</b> VOS 22.1.4-GA · ESXi 7.0 U3 (build 21424296) · vCenter 8.0.3 (build 24022515) · Intel X540-AT2 (ixgben) · 2&times; Intel Xeon Platinum 8160 (2.1 GHz).</p>
 
-<div class="toc"><b>Contents</b><br>
-<a href="#what">What SR-IOV is</a> <a href="#when">Why and when</a> <a href="#prereq">Prerequisites</a> <a href="#vfcount">How many VFs</a> <a href="#step1">Step 1: host NIC</a> <a href="#step2">Step 2: VM adapter</a> <a href="#step3">Step 3: verify in VOS</a> <a href="#gotchas">Gotchas</a> <a href="#lab">Test bed</a> <a href="#results">Results</a> <a href="#cli">Useful CLI</a> <a href="#caveats">Caveats</a> <a href="#summary">Summary</a> <a href="#refs">References</a>
-</div>
+
 
 <h2 id="what">What SR-IOV is</h2>
 <p>SR-IOV (Single Root I/O Virtualization) is a PCIe standard that lets one physical NIC present itself as many lightweight virtual NICs, called virtual functions (VFs). ESXi hands a VF directly to a VM, so the guest driver reads and writes the NIC's hardware queues itself and the ESXi virtual switch is not in the data path. The result is close to bare-metal throughput and latency, at the cost of tying the VM to that host and NIC.</p>
@@ -150,7 +141,7 @@
 <figure><img src="versa-vos-sriov-esxi-fig2-enable-vfs.png" alt="Edit Settings dialog for vmnic3 with SR-IOV Status Enabled and Number of virtual functions 1"><figcaption>Edit adapter settings for vmnic3: SR-IOV Status Enabled, Number of virtual functions 1. MAC column masked.</figcaption></figure>
 
 <p>The same information from the ESXi shell (enable SSH first under Host &gt; Services). Output from the lab host, 9 Nov 2026.</p>
-<h3>SR-IOV capable ports</h3>
+<h3 id="sr-iov-capable-ports">SR-IOV capable ports</h3>
 <p>Lists every port whose ESXi driver supports SR-IOV. It does not say whether VOS can use the VFs: vmnic5 and vmnic6 (ConnectX-4 Lx) appear here, but VOS 22.1.4 has no driver for them. MAC and Duplex columns removed for width.</p>
 <pre><code># esxcli network sriovnic list
 Name    PCI Device    Driver      Link  Speed  MTU   Description
@@ -160,7 +151,7 @@ vmnic4  0000:3b:00.1  <i>ixgben</i>      Up    10000  9000  Intel(R) Ethernet Co
 vmnic5  0000:86:00.0  <b>nmlx5_core</b>  Up    10000  1500  Mellanox Technologies MT27710 Family [ConnectX-4 Lx]
 vmnic6  0000:86:00.1  <b>nmlx5_core</b>  Up    10000  9000  Mellanox Technologies MT27710 Family [ConnectX-4 Lx]</code></pre>
 
-<h3>Driver parameters</h3>
+<h3 id="driver-parameters">Driver parameters</h3>
 <p>On this host <code>max_vfs</code> reads 64, yet the ports run 1 and 61 VFs. The driver applied the per-port values set in the vSphere Client: <code>vmkernel.log</code> at boot shows &quot;SR-IOV set to 1&quot; for vmnic3 and &quot;set to 63&quot; for vmnic4, then the reduction to 61. Do not read the VF count from <code>max_vfs</code>; prefer the vSphere Client for setting it too. <code>VMDQ</code> is the vSwitch queue setting that drops from 8 to 2 when SR-IOV is on. Other parameters removed.</p>
 <pre><code># esxcli system module parameters list -m ixgben
 Name     Type          Value  Description
@@ -168,7 +159,7 @@ Name     Type          Value  Description
 VMDQ     array of int         Number of Virtual Machine Device Queues: 0/1 = disable, 2-16 enable (default = 8)
 max_vfs  array of int  <b>64</b>     Maximum number of VFs to be enabled (0..63)</code></pre>
 
-<h3>VFs on one port</h3>
+<h3 id="vfs-on-one-port">VFs on one port</h3>
 <p>One row per VF, 61 on vmnic4 (VF ID 0 to 60). All show Active false here because the VOS VM was powered off. When it runs, each of its SR-IOV adapters holds one VF, shown as Active true with the VM's Owner World ID. Rows 3 to 59 removed.</p>
 <pre><code># esxcli network sriovnic vf list -n vmnic4
 VF ID  Active  PCI Address     Owner World ID
@@ -198,7 +189,7 @@ VF ID  Active  PCI Address     Owner World ID
 <h2 id="step3">Step 3: Verify inside VOS</h2>
 <p>Four checks: the VF is visible, DPDK claimed it, the vni has the right MAC, and traffic counts match ESXi. Output from the lab VOS (22.1.4) and host, 9 Nov 2026.</p>
 
-<h3>1. The VF is visible and DPDK claimed it (VOS shell)</h3>
+<h3 id="1-the-vf-is-visible-and-dpdk-claimed-it-vos-shell">1. The VF is visible and DPDK claimed it (VOS shell)</h3>
 <pre><code>$ lspci | grep -i 'virtual function'
 03:00.0 Ethernet controller: Intel Corporation <i>X540 Ethernet Controller Virtual Function</i> (rev 01)
 0b:00.0 Ethernet controller: Intel Corporation <i>X540 Ethernet Controller Virtual Function</i> (rev 01)
@@ -221,7 +212,7 @@ EAL: Probe PCI driver: <b>net_ixgbe_vf</b> (8086:1515) device: 0000:0b:00.0 (soc
 EAL: Probe PCI driver: net_vmxnet3 (15ad:7b0) device: 0000:1b:00.0 (socket 0)</code></pre>
 <p>Each SR-IOV adapter shows up as an X540 Virtual Function. Both VFs sit under the DPDK-compatible driver (<code>igb_uio</code>), and the log shows they were probed by <code>net_ixgbe_vf</code>. <code>eth0</code> (management) stays on the kernel driver. <code>Unsupported device type, dpdk pmd : [...]</code> in this log means VOS has no driver for that NIC (see <a href="#prereq">Prerequisites</a>).</p>
 
-<h3>2. Map each vni to its MAC (VOS CLI)</h3>
+<h3 id="2-map-each-vni-to-its-mac-vos-cli">2. Map each vni to its MAC (VOS CLI)</h3>
 <p>Compare with the MAC addresses on the VM's Summary / Edit Settings page from Step 2.</p>
 <pre><code>admin@BRANCH-1-cli&gt; show interfaces brief | tab
 NAME         MAC                OPER   ADMIN  TENANT  VRF                   IP
@@ -239,9 +230,9 @@ admin@BRANCH-1-cli&gt; show interfaces detail vni-0/0
   Duplex / Speed        : full-duplex / <i>10Gbps</i></code></pre>
 <p>In this lab <code>vni-0/0</code> (WAN) and <code>vni-0/2</code> (LAN) carry the MACs of the two SR-IOV adapters, and <code>vni-0/1</code> is the VMXNET3 adapter. Rows for <code>eth-0/0</code> and tunnel interfaces, and most detail lines, are removed.</p>
 
-<h3>3. Run traffic and check the counters</h3>
+<h3 id="3-run-traffic-and-check-the-counters">3. Run traffic and check the counters</h3>
 <p>Outputs taken during two 8-stream iperf3 TCP runs through VOS: the port statistics in the first run (9.18 Gbps average), the vsmd outputs in the second (9.39 Gbps average).</p>
-<pre><code>admin@BRANCH-1-cli&gt; show interfaces port statistics brief | tab
+<details><summary>Show full output (35 lines)</summary><pre><code>admin@BRANCH-1-cli&gt; show interfaces port statistics brief | tab
 NAME     HOST INF  OPER  RX PPS   RX BPS      TX PPS   TX BPS      RX USAGE  TX USAGE
 vni-0/0  eth1      up    22614    11940544    <b>810842</b>   9820922336  0.11      <b>98.2</b>
 vni-0/1  eth3      up    1        640         0        0           0.0       0.0
@@ -275,10 +266,10 @@ DPDK Stats for port : 2 [vni-0/1]                 # VMXNET3, for comparison
 vsm-vcsn0&gt; show vsm statistics dropped all
 THRM ERROR STATISTICS
 ~~~~~~~~~~~~~~~~~~~~~~
-                                                  # <i>empty in this run: no TX driver drops</i></code></pre>
+                                                  # <i>empty in this run: no TX driver drops</i></code></pre></details>
 <p>At line rate, <code>vni-0/2</code> receives and <code>vni-0/0</code> sends about 811 kpps (98% of 10G). The two poller threads (PT) are at 30% and 47% service load; CPU Load reads about 100 on every busy DPDK thread, so read the Svc Load column. A VF reports only <code>good_*</code> and multicast counters in dpdk-raw, with no per-queue or drop counters. Watch the THRM section of <code>show vsm statistics dropped all</code> for &quot;Drop Packets TX - Driver&quot;. Columns, port blocks and other drop sections are removed for width.</p>
 
-<h3>4. Cross-check on the ESXi side</h3>
+<h3 id="4-cross-check-on-the-esxi-side">4. Cross-check on the ESXi side</h3>
 <pre><code># esxcli network sriovnic vf list -n vmnic4
 VF ID  Active  PCI Address     Owner World ID
 -----  ------  --------------  --------------
@@ -311,7 +302,7 @@ VF ID  Active  PCI Address     Owner World ID
 <h2 id="gotchas">Gotchas</h2>
 <p>The biggest trade-off is that an SR-IOV VM loses most vSphere mobility and protection features. The rest are traps hit in the lab.</p>
 <div class="call warn"><b>vSphere features not available with SR-IOV.</b> VMware lists (<a href="https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-networking/managing-network-resources/sr-iov/sr-iov-support.html">SR-IOV Support</a>): vMotion, Storage vMotion, vSphere HA, Fault Tolerance, DRS, DPM, suspend and resume, VM snapshots, hot add or remove of devices, memory and vCPU, participation in a cluster environment, and network statistics for the SR-IOV NIC. Tell the VMware team that runs the hosts before the design is final.</div>
-<h3>Lab findings</h3>
+<h3 id="lab-findings">Lab findings</h3>
 <ul>
 <li><b>Check the VF count after the reboot.</b> 63 VFs were set on an X540 port that also carries a vSwitch, and vSphere showed &quot;63 (61 currently available)&quot;. The ixgben driver keeps queue pools for the port's own vSwitch traffic (VMDq), so at boot it logs &quot;VMDq reduced to 2 when SR-IOV is enabled&quot; and &quot;Reducing the number of SR-IOV VFs to 61&quot;. The first number is what you asked for; the number in brackets is what the driver created. Size against the second one.</li>
 <li><b>Changing the VF count needs another host reboot.</b> If vCenter runs on the same host, use the host client or esxcli for the change.</li>
@@ -349,7 +340,7 @@ VF ID  Active  PCI Address     Owner World ID
 <tr><td>SSH failures to another VM on the host</td><td>39 to 45 per run</td><td>0</td></tr>
 </table>
 
-<h3>Forwarded rate, all four cells</h3>
+<h3 id="forwarded-rate-all-four-cells">Forwarded rate, all four cells</h3>
 <p>VOS forwarded rate = VOS egress <code>tx_good_packets</code> / 20 s, in kpps. TCP rows: iperf3 receiver Gbps / sender retransmits.</p>
 <table>
 <tr><th>Test</th><th>VMXNET3 512</th><th>VMXNET3 4096</th><th>SR-IOV 512</th><th>SR-IOV 4096</th></tr>
@@ -363,7 +354,7 @@ VF ID  Active  PCI Address     Owner World ID
 <tr><td>TCP down, -R (Gbps / retr)</td><td>8.25 / 28,901</td><td>6.22 / 2,588</td><td>9.40 / 1,200</td><td>9.39 / 2,540</td></tr>
 </table>
 
-<h3>VOS drops per 20 s test (TX / RX)</h3>
+<h3 id="vos-drops-per-20-s-test-tx-rx">VOS drops per 20 s test (TX / RX)</h3>
 <p>TX = THRM &quot;Drop Packets TX - Driver&quot; (on VMXNET3 equal to the vni <code>tx_q0_drop_total</code>). RX = DPDK <code>rx_missed_errors</code> (LAN + WAN). The ixgbevf VF exposes no per-port drop counters beyond THRM. On VMXNET3, part of the loss before VOS is not visible in VOS counters (ESXi side) [Inference], so these are lower bounds.</p>
 <table>
 <tr><th>Test</th><th>VMXNET3 512</th><th>VMXNET3 4096</th><th>SR-IOV 512</th><th>SR-IOV 4096</th></tr>
@@ -378,15 +369,15 @@ VF ID  Active  PCI Address     Owner World ID
 </table>
 <p>The VMXNET3 512 download retransmits (28,901) match the VOS TX-driver drops (28,908) in the same test.</p>
 
-<h3>Poller CPU cost per packet</h3>
+<h3 id="poller-cpu-cost-per-packet">Poller CPU cost per packet</h3>
 <p>SR-IOV forwards each packet with less poller CPU than VMXNET3 at every size where both were captured. The metric is (PT-0 Svc % + PT-1 Svc %) / forwarded Mpps, read as &quot;% of one poller core per 1 Mpps&quot;; divide by 100 for microseconds of poller CPU per packet. Worked example, SR-IOV 512, UDP 64 B: (39 + 43) = 82% at 1.2017 Mpps = 68, i.e. 0.68 &micro;s per packet.</p>
 <figure><img src="versa-vos-sriov-esxi-fig5-poller-cpu.png" alt="Chart of poller percent per Mpps by UDP payload size and TCP direction for the four cells"><figcaption>Poller % per Mpps, lower is cheaper. Gaps are tests where the <code>show vsm load</code> sample was not captured. The highest PT Svc Load in any cell was 60%, so the VOS poller was not the limit in any test [Inference].</figcaption></figure>
 
-<h3>TCP, 8 streams, 20 s</h3>
+<h3 id="tcp-8-streams-20-s">TCP, 8 streams, 20 s</h3>
 <p>SR-IOV carried TCP at the 10GbE ceiling in both directions with either descriptor count; VMXNET3 fell short by 1.2&ndash;3.2 Gbps.</p>
 <figure><img src="versa-vos-sriov-esxi-fig6-tcp-throughput.png" alt="Bar chart of TCP receiver throughput, sender retransmits and VOS egress kpps for upload and download in the four cells"><figcaption>Receiver throughput, sender retransmits and VOS egress kpps per cell. 10GbE line rate at 1514 B frames is ~812.7 kpps.</figcaption></figure>
 
-<h3>Latency under load and impact on other VMs</h3>
+<h3 id="latency-under-load-and-impact-on-other-vms">Latency under load and impact on other VMs</h3>
 <table>
 <tr><th>Ping avg RTT ms / ping loss</th><th>VMXNET3 512</th><th>VMXNET3 4096</th><th>SR-IOV 512</th><th>SR-IOV 4096</th></tr>
 <tr><td>Idle</td><td>0.28</td><td>0.27</td><td>0.30</td><td>0.28</td></tr>
@@ -451,12 +442,23 @@ show vsm statistics dropped all                       # THRM: "Drop Packets TX -
 </ul>
 <p>VMware pages are the vSphere 8.0 versions, matching the vSphere Client 8.0.3 used for the screenshots.</p>
 
-</div></article>
-
-<footer><div class="wrap">
+<footer><div>
   Field notes · Eniz Aksoy · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
   <div class="disc">Lab notes for education. Hostnames, organisation names, management and WAN IPs and MAC addresses are placeholders substituted for the lab's own; screenshots have the host name, MAC addresses and vCenter name masked. Command output is reproduced from the lab with rows and columns trimmed as stated, counter values unmodified. Single lab, single 20 s run per test; not official vendor performance figures and not sizing guidance.</div>
-</div></footer>
+</div></footer></main></div>
+
+
 <script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<div id="zoom"><img alt=""></div>
+<script>
+const links=[...document.querySelectorAll('.side a')];
+const heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+function spy(){let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});
+ links.forEach((a,k)=>a.classList.toggle('on',k===i));}
+addEventListener('scroll',spy,{passive:true});spy();
+const z=document.getElementById('zoom');
+document.querySelectorAll('main img').forEach(im=>im.onclick=()=>{z.firstElementChild.src=im.src;z.style.display='flex'});
+z.onclick=()=>z.style.display='none';
+</script>
 </body>
 </html>

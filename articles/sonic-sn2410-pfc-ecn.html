@@ -7,93 +7,79 @@
 <meta name="description" content="A 2:1 RoCEv2 incast on an NVIDIA SN2410 running SONiC 202511: queue build-up, PFC, ECN marking, CNPs and DCQCN measured on one Grafana timeline, the same incast with three ECN settings, and the exporter/Grafana pitfalls found on the way.">
 <style>
   :root{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;
-    --font-display:"Bahnschrift","DIN Alternate","Arial Narrow","Haettenschweiler",sans-serif;
-    --font-body:Charter,"Iowan Old Style",Georgia,"Times New Roman",serif;
-    --font-mono:"Cascadia Code",Consolas,"SF Mono","JetBrains Mono",ui-monospace,monospace;
-    color-scheme: light;
+    --paper:#FFFFFF; --raised:#F4F5F7; --ink:#172B4D; --soft:#5E6C84; --line:#DFE1E6;
+    --accent:#0052CC; --accent-ink:#0052CC; --code:#F4F5F7; --warn-bg:#FFFAE6; --info-bg:#DEEBFF; --ok-bg:#E3FCEF;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+    /* names used by page-specific rules of the old template */
+    --font-mono:var(--mono); --font-body:var(--sans); --font-display:var(--sans); --slate:#5E6C84; --ink-soft:#5E6C84;
+    --teal:#0052CC; --teal-ink:#0052CC; --copper:#974F0C; --line-strong:#C1C7D0; --paper-raised:#F4F5F7;
   }
-  
-  :root[data-theme="dark"]{
-    --paper:#0B0E12; --paper-raised:#141A20; --ink:#E7EAED; --ink-soft:#AEB7BF;
-    --line:#262E36; --line-strong:#384049; --teal:#2FC7B6; --teal-ink:#7FE0D3;
-    --copper:#E2984F; --slate:#8B96A1; --warn-bg:#2A2015; --ok-bg:#122019; --info-bg:#121A24;}
-  :root[data-theme="light"]{
-    --paper:#FFFFFF; --paper-raised:#F6F8FA; --ink:#10151B; --ink-soft:#3C444C;
-    --line:#D8DDE1; --line-strong:#B8C0C6; --teal:#0B7A6F; --teal-ink:#086158;
-    --copper:#9A5413; --slate:#5B6672; --warn-bg:#FBF0E2; --ok-bg:#E6F3EE; --info-bg:#E9F0F6;}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
-    font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
-  header.top{border-bottom:1px solid var(--line);background:var(--paper-raised)}
-  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .brand{font-family:var(--font-display);font-size:22px;letter-spacing:.5px;color:var(--ink);text-decoration:none}
-  .brand b{color:var(--teal)}
-  header.top nav a{font-family:var(--font-display);font-size:15px;letter-spacing:.4px;color:var(--ink-soft);
-    text-decoration:none;margin-left:20px}
-  header.top nav a:hover{color:var(--teal)}
-  .hero{border-bottom:1px solid var(--line);padding:46px 0 30px}
-  .kicker{font-family:var(--font-mono);font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--copper)}
-  h1{font-family:var(--font-display);font-weight:700;font-size:40px;line-height:1.08;margin:.28em 0 .18em;letter-spacing:.3px}
-  .lede{font-size:19px;color:var(--ink-soft);margin:.4em 0 0}
-  .meta{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:16px}
-  article{padding:34px 0 60px}
-  h2{font-family:var(--font-display);font-size:26px;letter-spacing:.3px;margin:1.7em 0 .3em;
-    padding-bottom:.18em;border-bottom:2px solid var(--teal)}
-  h3{font-family:var(--font-display);font-size:19px;letter-spacing:.3px;margin:1.3em 0 .2em;color:var(--ink)}
-  p{margin:.6em 0}
-  a{color:var(--teal-ink)}
-  code{font-family:var(--font-mono);font-size:.86em;background:rgba(128,128,128,.14);padding:.08em .35em;border-radius:4px}
-  pre{font-family:var(--font-mono);font-size:13.5px;line-height:1.5;background:var(--paper-raised);
-    border:1px solid var(--line);border-left:3px solid var(--slate);border-radius:6px;
-    padding:14px 16px;overflow-x:auto;margin:1em 0}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  a{color:var(--accent-ink)}
+  header.top{border-bottom:1px solid var(--line);background:var(--raised)}
+  header.top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+  .brand b{color:#0B7A6F}
+  header.top nav a{font-size:14px;color:var(--soft);text-decoration:none;margin-left:18px}
+  header.top nav a:hover{color:var(--accent)}
+  .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+  /* sidebar */
+  .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;border-right:1px solid var(--line)}
+  .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+  .side a{display:block;padding:4px 12px 4px 10px;color:var(--soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+  .side a.l3{padding-left:24px;font-size:12.5px}
+  .side a:hover{color:var(--ink);background:var(--raised)}
+  .side a.on{color:#0052CC;border-left-color:#0052CC;background:#E9F2FF;font-weight:600}
+  /* main */
+  main{padding:30px 0 70px;min-width:0}
+  .crumb{font-size:12.5px;color:var(--soft);letter-spacing:.02em}
+  h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 .6em;max-width:900px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 22px}
+  .meta span{font-size:12px;background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--soft)}
+  h2{font-size:22px;margin:2em 0 .5em;font-weight:600;color:#172B4D}
+  h3{font-size:17px;margin:1.5em 0 .4em;font-weight:600;color:#172B4D}
+  p,ul,ol{max-width:900px}
+  p{margin:.55em 0}
+  ul,ol{padding-left:1.4em;margin:.5em 0} li{margin:.2em 0}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:3px}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--code);border:1px solid var(--line);
+      border-radius:4px;padding:12px 14px;overflow-x:auto;margin:.8em 0}
   pre code{background:none;padding:0;font-size:inherit}
-  pre b{color:var(--copper);font-weight:700}
-  pre i{color:var(--teal-ink);font-style:normal;font-weight:700}
-  table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
-  th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
-  th{background:var(--teal);color:#fff;font-family:var(--font-display);font-weight:600;letter-spacing:.3px}
-  tr:nth-child(even) td{background:rgba(128,128,128,.06)}
-  .call{border-radius:6px;padding:13px 16px;margin:1.2em 0;font-size:15.5px;border-left:4px solid}
-  .call b{font-family:var(--font-display);letter-spacing:.3px}
-  .warn{background:var(--warn-bg);border-color:var(--copper)}
-  .ok{background:var(--ok-bg);border-color:var(--teal)}
-  .info{background:var(--info-bg);border-color:#4a83b8}
-  .toc{font-size:15px;background:var(--paper-raised);border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:1.4em 0}
-  .toc b{font-family:var(--font-display);letter-spacing:.3px}
-  .toc a{display:inline-block;margin:2px 14px 2px 0;color:var(--ink-soft);text-decoration:none}
-  .toc a:hover{color:var(--teal)}
-  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--slate);font-family:var(--font-mono);font-size:12.5px}
-  .disc{font-family:var(--font-mono);font-size:12px;color:var(--slate);margin-top:8px}
-  @media (max-width:600px){h1{font-size:30px}body{font-size:17px}header.top nav a{margin-left:12px}}
-  figure{margin:1.4em 0;text-align:center}
-  figure img{max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;display:block;margin:0 auto}
-  figcaption{font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:8px;text-align:left;line-height:1.5}
+  pre b{color:#BF2600} pre i{color:var(--accent-ink);font-style:normal;font-weight:700}
+  table{border-collapse:collapse;margin:1em 0;font-size:14px;width:100%}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--raised);font-weight:600;color:#172B4D}
+  .call{border-radius:4px;padding:11px 14px;margin:1em 0;font-size:14.5px;border-left:4px solid;max-width:900px}
+  .warn{background:var(--warn-bg);border-color:#FF991F} .info{background:var(--info-bg);border-color:#0052CC} .ok{background:var(--ok-bg);border-color:#00875A}
+  figure{margin:1.2em 0}
+  figure img,.shot img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;cursor:zoom-in}
+  .shot{margin:.5em 0 1.1em}
+  figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+  details{margin:.8em 0;border:1px solid var(--line);border-radius:4px;background:var(--raised)}
+  details>summary{cursor:pointer;padding:7px 12px;font-size:13.5px;color:var(--accent-ink);font-weight:600}
+  details[open]>summary{border-bottom:1px solid var(--line)}
+  details>pre{margin:0;border:0;border-radius:0}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--soft);font-size:12.5px}
+  footer .disc{margin-top:6px}
+  /* zoom */
+  #zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+  #zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+  @media (max-width:980px){.page{grid-template-columns:1fr;gap:0}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:16px 0}h1{font-size:25px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
+<header class="top"><div class="bar">
   <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
   <nav><a href="https://enizaksoy.github.io/#deep-dives">Deep Dives</a><a href="https://enizaksoy.github.io/">Home</a></nav>
 </div></header>
 
-<div class="hero"><div class="wrap">
-  <div class="kicker">AI fabric · RoCEv2 · SONiC</div>
-  <h1>What happens inside a switch when two GPUs send to one</h1>
-  <p class="lede">A 2:1 incast on a lossless RoCEv2 fabric, with every stage of congestion control &mdash; queue build-up, PFC, ECN, CNP, DCQCN &mdash; measured on the same timeline. Then the same incast with three ECN settings, to see what the threshold actually buys.</p>
-  <div class="meta">2026-10-01 · NVIDIA SN2410 (Spectrum-1) · SONiC 202511 · ConnectX-5 · PFC · ECN · DCQCN · Prometheus + Grafana</div>
-</div></div>
+<div class="page"><nav class="side"><div class="lbl">On this page</div><a class="l2" href="#why">1. Why SONiC this time</a><a class="l2" href="#topology">2. Topology and setup</a><a class="l2" href="#steps">3. The chain, step by step</a><a class="l3" href="#step-1-mdash-the-bottleneck">Step 1 &mdash; The bottleneck</a><a class="l3" href="#step-2-mdash-the-queue-fills">Step 2 &mdash; The queue fills</a><a class="l3" href="#step-3-mdash-pfc-bites-first-ecn-has-already-started">Step 3 &mdash; PFC bites first (ECN has already started)</a><a class="l3" href="#step-4-mdash-ecn-marks-packets">Step 4 &mdash; ECN marks packets</a><a class="l3" href="#step-5-mdash-the-receiver-answers-with-cnps">Step 5 &mdash; The receiver answers with CNPs</a><a class="l3" href="#step-6-mdash-result-zero-drops">Step 6 &mdash; Result: zero drops</a><a class="l2" href="#compare">4. Same incast, three ECN settings</a><a class="l2" href="#lessons">5. Measurement lessons</a><a class="l2" href="#repo">6. Code and dashboard</a></nav><main><div class="crumb">AI fabric · RoCEv2 · SONiC</div><h1>What happens inside a switch when two GPUs send to one</h1><p class="lede">A 2:1 incast on a lossless RoCEv2 fabric, with every stage of congestion control &mdash; queue build-up, PFC, ECN, CNP, DCQCN &mdash; measured on the same timeline. Then the same incast with three ECN settings, to see what the threshold actually buys.</p><div class="meta"><span>2026-10-01</span><span>NVIDIA SN2410 (Spectrum-1)</span><span>SONiC 202511</span><span>ConnectX-5</span><span>PFC</span><span>ECN</span><span>DCQCN</span><span>Prometheus + Grafana</span></div>
 
-<article><div class="wrap">
-
-  <div class="toc"><b>On this page</b><br>
-    <a href="#why">1. Why SONiC this time</a><a href="#topology">2. Topology and setup</a>
-    <a href="#steps">3. The chain, step by step</a><a href="#compare">4. Three ECN settings</a>
-    <a href="#lessons">5. Measurement lessons</a><a href="#repo">6. Code and dashboard</a>
-  </div>
+  
 
   <h2 id="why">1. Why SONiC this time</h2>
   <p>Lossless Ethernet for RoCE stands on two mechanisms that act at different places and at different speeds. <b>PFC</b> works hop by hop: the switch watches the ingress buffer of each port and, when a priority group crosses its threshold, sends XOFF back out of that port in hardware, within microseconds. <b>ECN + DCQCN</b> works end to end: the switch marks a fraction of the packets leaving a congested egress queue, the receiving NIC answers with Congestion Notification Packets, and the sending NIC cuts its rate &mdash; a full round trip plus a gradual ramp. Tuning them means seeing both at once, together with the buffer occupancy that triggers each.</p>
@@ -122,27 +108,27 @@
   <h2 id="steps">3. The chain, step by step</h2>
   <p>One run: ECN min 1.5 MiB / max 2 MiB, 2:1 incast, 60 s. Buffer values below are in MiB, as on the panels (SONiC's thresholds are exact MiB: 1,048,576 B = 1 MiB). Each figure is two dashboard panels from the same time window.</p>
 
-  <h3>Step 1 &mdash; The bottleneck</h3>
+  <h3 id="step-1-mdash-the-bottleneck">Step 1 &mdash; The bottleneck</h3>
   <figure><img src="sonic-sn2410-step1-bottleneck.png" alt="Switch ingress per sender port and UC3 egress throughput of the receiver port"><figcaption>Switch ingress: each sender port lands at ~20 Gb/s within seconds. Switch egress: the receiver port's lossless queue UC3 runs flat at 39.8 Gb/s for the whole minute.</figcaption></figure>
   <p>Two senders push 40G each into one receiver port. The egress port can only drain 40G, so the surplus has to wait somewhere. 80 Gb/s offered, 40 Gb/s delivered, and the split is fair. The rest of the story is how the switch and the NICs got there without dropping a packet.</p>
 
-  <h3>Step 2 &mdash; The queue fills</h3>
+  <h3 id="step-2-mdash-the-queue-fills">Step 2 &mdash; The queue fills</h3>
   <figure><img src="sonic-sn2410-step2-queue.png" alt="Egress UC3 queue depth against the ECN thresholds and ingress PG3 occupancy against the dynamic XOFF threshold"><figcaption>Egress UC3 depth (peak per scrape) jumps to 2.04 MiB, the top of the ECN band (max threshold 2 MiB), then settles around 1.8&ndash;1.9 MiB once the senders slow down. Ingress PG3 of both sender ports: 1.16&ndash;1.36 MiB at first, above the dynamic XOFF threshold of 0.99 MiB, then ~0.95 MiB, just under it.</figcaption></figure>
   <p>Waiting bytes are counted twice: in the egress queue of the receiver port (where ECN looks) and in the ingress buffer of each sender port (where PFC looks). Crossing those two thresholds is what triggers everything on the following steps.</p>
 
-  <h3>Step 3 &mdash; PFC bites first (ECN has already started)</h3>
+  <h3 id="step-3-mdash-pfc-bites-first-ecn-has-already-started">Step 3 &mdash; PFC bites first (ECN has already started)</h3>
   <figure><img src="sonic-sn2410-step3-pfc.png" alt="PFC3 pause frames per second sent by the switch and the XON/XOFF state timeline"><figcaption>Switch TX pause frames: up to ~30,000 per second on both sender ports for about 20 s (503k + 491k frames in total), then zero for the rest of the run. XON/XOFF state: red = pause in effect. The receiver row (RX) is red too, but that is the receiver NIC pausing the switch at a trickle of ~100 frames/s (step 5).</figcaption></figure>
   <p>ECN marking starts well before the PFC threshold is reached, but its effect needs a full round trip plus DCQCN's gradual rate cut. PFC acts in hardware within microseconds: while the ingress buffers sit above their threshold, the switch sends XOFF (priority 3 only) back out of the sender ports. PFC is the hop-by-hop safety net; it holds the line until end-to-end control catches up, then goes quiet.</p>
 
-  <h3>Step 4 &mdash; ECN marks packets</h3>
+  <h3 id="step-4-mdash-ecn-marks-packets">Step 4 &mdash; ECN marks packets</h3>
   <figure><img src="sonic-sn2410-step4-ecn.png" alt="ECN-marked packets per second from the Spectrum SDK counter and the marking ratio"><figcaption>ECN-marked packets per second on the receiver port: 17.9k in the first window (queue at the 2 MiB ceiling), then a steady 7&ndash;8k/s. Marking ratio: 5.3 % at the peak, then only 0.5&ndash;0.7 % of all UC3 packets.</figcaption></figure>
   <p>At the same time the egress queue is above the ECN threshold, so the switch sets the ECN bits on a fraction of the packets it forwards. ECN does not stop anything; it tags the packets of the flows that are actually causing the congestion, and a small share is enough to steer DCQCN.</p>
 
-  <h3>Step 5 &mdash; The receiver answers with CNPs</h3>
+  <h3 id="step-5-mdash-the-receiver-answers-with-cnps">Step 5 &mdash; The receiver answers with CNPs</h3>
   <figure><img src="sonic-sn2410-step5-cnp.png" alt="Receiver NIC ECN-marked packets and CNPs sent, and pause frames received by the switch from the hosts"><figcaption>Receiver NIC: ECN-marked packets seen and CNPs sent track the switch's marks almost one for one (peak 13.9k/s, then ~7.5k/s). Switch RX pause (host &rarr; switch): the receiver NIC sends a trickle of ~100 pause frames/s (6,656 frames in 60 s).</figcaption></figure>
   <p>The receiving NIC sees the marked packets and sends Congestion Notification Packets back to each sender; the senders cut their rate. This is the end-to-end loop: from here on the senders pace themselves and the ingress buffers fall below the PFC threshold. The receiver NIC's own pause trickle is reported as observed; it was absent in the previous day's runs and its cause was not established.</p>
 
-  <h3>Step 6 &mdash; Result: zero drops</h3>
+  <h3 id="step-6-mdash-result-zero-drops">Step 6 &mdash; Result: zero drops</h3>
   <figure><img src="sonic-sn2410-step6-drops.png" alt="UC3 drops per second on every port and PG3 headroom used after XOFF"><figcaption>UC3 drops/s on every port: 0 for the whole run. PG3 headroom used after XOFF: 6,272 B of the 21,504 B reserved (the xoff value of <code>pg_lossless_40000_5m</code>), and only during the PFC phase.</figcaption></figure>
   <p>Lossless means the headroom reserved for in-flight bytes was never exhausted. 19.58 + 19.63 Gb/s delivered, 0 packets lost, PFC active for 20 s, ECN steering for 60 s.</p>
 
@@ -176,12 +162,23 @@
   <p>Everything needed to reproduce the dashboard is in <a href="https://github.com/Enizaksoy/SONiC-SN2410-RoCE-Monitoring">github.com/Enizaksoy/SONiC-SN2410-RoCE-Monitoring</a>: the switch exporter (SSH + <code>sonic-db-cli</code> + the SDK helper), the NIC exporter, the importable Grafana JSON, the systemd units (including the one that re-applies NIC QoS at boot, because <code>dcb</code> settings on the inbox driver do not survive a reboot), the Prometheus scrape jobs, and the results carousel as PDF. The SDK script is a read-only call into the Mellanox SDK Python bindings shipped inside the <code>syncd</code> container; it is not a SONiC CLI or SAI interface and may break with another SDK version.</p>
   <p>Stack: SONiC 202511 on a used SN2410, two GPU servers with 2&times; Tesla V100 and a ConnectX-5 Ex each, 40G DACs, Prometheus, Grafana.</p>
 
-</div></article>
-
-<footer><div class="wrap">
+<footer><div>
   Eniz Aksoy · 2026-10-01 · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
   <div class="disc">Lab notes for education. All hostnames, management addresses and credentials are generic placeholders — substitute your own environment's values; the 10.0.x.x addresses are the lab's RDMA data plane. Every number on this page is either a measured value from the runs of 2026-10-01 as recorded by the exporters described above, or a value read from the switch's own configuration; nothing is reproduced from a datasheet.</div>
-</div></footer>
+</div></footer></main></div>
+
+
 <script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<div id="zoom"><img alt=""></div>
+<script>
+const links=[...document.querySelectorAll('.side a')];
+const heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+function spy(){let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});
+ links.forEach((a,k)=>a.classList.toggle('on',k===i));}
+addEventListener('scroll',spy,{passive:true});spy();
+const z=document.getElementById('zoom');
+document.querySelectorAll('main img').forEach(im=>im.onclick=()=>{z.firstElementChild.src=im.src;z.style.display='flex'});
+z.onclick=()=>z.style.display='none';
+</script>
 </body>
 </html>

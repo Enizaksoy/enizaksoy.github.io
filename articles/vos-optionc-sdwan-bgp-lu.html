@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versa VOS as an Inter-AS Option C PE over SD-WAN: BGP Labeled Unicast + VPNv4 L3VPN with Cisco IOS XE</title>
+<style>
+  :root{
+    --paper:#FFFFFF; --raised:#F4F5F7; --ink:#172B4D; --soft:#5E6C84; --line:#DFE1E6;
+    --accent:#0052CC; --accent-ink:#0052CC; --code:#F4F5F7; --warn-bg:#FFFAE6; --info-bg:#DEEBFF; --ok-bg:#E3FCEF;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6}
+  a{color:var(--accent-ink)}
+  header.top{border-bottom:1px solid var(--line);background:var(--raised)}
+  header.top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+  .brand b{color:#0B7A6F}
+  header.top nav a{font-size:14px;color:var(--soft);text-decoration:none;margin-left:18px}
+  header.top nav a:hover{color:var(--accent)}
+  .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+  /* sidebar */
+  .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;border-right:1px solid var(--line)}
+  .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+  .side a{display:block;padding:4px 12px 4px 10px;color:var(--soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+  .side a.l3{padding-left:24px;font-size:12.5px}
+  .side a:hover{color:var(--ink);background:var(--raised)}
+  .side a.on{color:#0052CC;border-left-color:#0052CC;background:#E9F2FF;font-weight:600}
+  /* main */
+  main{padding:30px 0 70px;min-width:0}
+  .crumb{font-size:12.5px;color:var(--soft);letter-spacing:.02em}
+  h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700}
+  .lede{font-size:17px;color:var(--soft);margin:0 0 .6em;max-width:900px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 22px}
+  .meta span{font-size:12px;background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:2px 8px;color:var(--soft)}
+  h2{font-size:22px;margin:2em 0 .5em;font-weight:600;color:#172B4D}
+  h3{font-size:17px;margin:1.5em 0 .4em;font-weight:600;color:#172B4D}
+  p,ul,ol{max-width:900px}
+  p{margin:.55em 0}
+  ul,ol{padding-left:1.4em;margin:.5em 0} li{margin:.2em 0}
+  code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:3px}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--code);border:1px solid var(--line);
+      border-radius:4px;padding:12px 14px;overflow-x:auto;margin:.8em 0}
+  pre code{background:none;padding:0;font-size:inherit}
+  pre b{color:#BF2600} pre i{color:var(--accent-ink);font-style:normal;font-weight:700}
+  table{border-collapse:collapse;margin:1em 0;font-size:14px;width:100%}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--raised);font-weight:600;color:#172B4D}
+  .call{border-radius:4px;padding:11px 14px;margin:1em 0;font-size:14.5px;border-left:4px solid;max-width:900px}
+  .warn{background:var(--warn-bg);border-color:#FF991F} .info{background:var(--info-bg);border-color:#0052CC} .ok{background:var(--ok-bg);border-color:#00875A}
+  figure{margin:1.2em 0}
+  figure img,.shot img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;cursor:zoom-in}
+  .shot{margin:.5em 0 1.1em}
+  figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+  details{margin:.8em 0;border:1px solid var(--line);border-radius:4px;background:var(--raised)}
+  details>summary{cursor:pointer;padding:7px 12px;font-size:13.5px;color:var(--accent-ink);font-weight:600}
+  details[open]>summary{border-bottom:1px solid var(--line)}
+  details>pre{margin:0;border:0;border-radius:0}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--soft);font-size:12.5px}
+  footer .disc{margin-top:6px}
+  /* zoom */
+  #zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+  #zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+  @media (max-width:980px){.page{grid-template-columns:1fr;gap:0}.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:16px 0}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
+  <nav><a href="https://enizaksoy.github.io/#field-labs">Field Labs</a><a href="https://enizaksoy.github.io/">Home</a></nav>
+</div></header>
+
+<div class="page"><nav class="side"><div class="lbl">On this page</div><a class="l2" href="#purpose">Purpose</a><a class="l2" href="#reference-topology">Reference topology</a><a class="l2" href="#prerequisites">Prerequisites</a><a class="l2" href="#how-it-works">How it works</a><a class="l2" href="#versa-configuration">Versa configuration</a><a class="l3" href="#4a-controller-1-sd-wan-rr-ebgp-to-cisco-rr">4a. Controller-1 (SD-WAN RR, eBGP to Cisco RR)</a><a class="l3" href="#4b-asbr1-branch-2-sd-wan-to-bgp-lu">4b. ASBR1 (Branch-2, SD-WAN to BGP-LU)</a><a class="l3" href="#4c-pe1-branch-1-l3vpn-pe">4c. PE1 (Branch-1, L3VPN PE)</a><a class="l3" href="#4d-vrfs-director-and-the-iol-l2-ces">4d. VRFs (Director) and the IOL-L2 CEs</a><a class="l2" href="#cisco-ios-xe-configuration">Cisco IOS XE configuration</a><a class="l3" href="#5a-asbr2-lu-to-ldp-stitching">5a. ASBR2 (LU to LDP stitching)</a><a class="l3" href="#5b-rr-vpnv4-evpn-reflector-ebgp-multihop-to-the-controller">5b. RR (VPNv4/EVPN reflector, eBGP multihop to the Controller)</a><a class="l3" href="#5c-pe2-l3vpn-pe">5c. PE2 (L3VPN PE)</a><a class="l2" href="#verification">Verification</a><a class="l3" href="#6a-bgp-sessions">6a. BGP sessions</a><a class="l3" href="#6b-labeled-unicast">6b. Labeled unicast</a><a class="l3" href="#6c-vpnv4-with-next-hop-unchanged">6c. VPNv4 with next hop unchanged</a><a class="l3" href="#6e-label-path-hop-by-hop">6e. Label path, hop by hop</a><a class="l2" href="#notes">Notes</a></nav><main><div class="crumb">Versa SD-WAN · MPLS · Inter-AS Option C · BGP Labeled Unicast · L3VPN</div><h1>Versa VOS as an Inter-AS Option C PE over SD-WAN: BGP Labeled Unicast + VPNv4 L3VPN with Cisco IOS XE</h1><p class="lede">VOS 23.1.2 carries an Inter-AS Option C L3VPN end to end <strong>through the SD-WAN overlay</strong>: a VOS PE behind the SD-WAN fabric exchanges VPNv4 routes with a Cisco IOS XE MPLS core, and the data plane runs PE1 &rarr; ASBR1 &rarr; ASBR2 &rarr; PE2 with the Versa Controller acting only as the control-plane relay. CE-to-CE pings work in both VRFs and both directions; the label stacks were verified on the wire and in the VOS forwarding plane.</p>
+<h2 id="purpose">Purpose</h2><p>The first article <a href="vos-optionc-bgp-lu.html">(Versa VOS as an Inter-AS Option C PE)</a> showed a single VOS router as an Option C PE on a plain MPLS link. This article extends that to the SD-WAN design : the Versa PE sits behind the SD-WAN overlay, a Versa branch acts as ASBR1 toward the Cisco core, and the Controller &mdash; the SD-WAN route reflector &mdash; holds the eBGP VPNv4/EVPN session to the Cisco route reflector. It documents the VOS knobs that make BGP labeled unicast (BGP-LU) ride the SD-WAN overlay, the exact configuration on every node, the verification outputs, and the Notes found on the way. L3VPN (VPNv4) is covered here; L2 EVPN over the same path is listed under open items.</p><h2 id="reference-topology">Reference topology</h2><p>Two ASes. AS 64512 is the Versa SD-WAN (Controller, PE1, ASBR1, one organization <code>BGPLU</code>); AS 65002 is a Cisco IOS XE MPLS/LDP core (ASBR2, RR, PE2). The only physical link between them is ASBR1 vni-0/1.300 &harr; ASBR2 Gi2.300. Control plane and data plane take different paths:</p><pre class="cli"><code> AS 64512  Versa SD-WAN                 AS 65002  Cisco IOS XE (IS-IS + LDP)
+
+      CE1 -- PE1 ==== SD-WAN overlay ==== ASBR1 ------ ASBR2 ------ PE2 -- CE2
+                 10.2.0.5                                                 10.2.0.7           3.3.3.3      4.4.4.4
+   VRF RED/BLUE                 10.0.100.1 eBGP-LU 10.0.100.2                                   VRF RED/BLUE
+
+ Controller-1 10.2.0.0 (SD-WAN RR) ... eBGP multihop VPNv4+EVPN ... RR 5.5.5.5
+                                       next-hop-unchanged
+
+ Control path: Controller &gt; ASBR1 &gt; ASBR2 &gt; RR
+               (BGP session rides ASBR1's LU label for 10.2.0.0)
+ Data path:    PE1 &gt; ASBR1 &gt; ASBR2 &gt; PE2
+               (Controller bypassed; VPNv4 next hop = PE1 10.2.0.5)</code></pre><p>CML view of the lab as tested. CPE-1 and CPE-2 are the IOL-L2 VRF-lite hosts; the red labels show the PE VRF sub-interfaces and the ASBR link, the dashed red arrows the Controller&ndash;RR VPNv4 session and the ASBR1&ndash;ASBR2 BGP-LU session.</p><figure><img src="vos-optionc-sdwan-fig1-topology.png" alt="Lab topology"><figcaption>Figure 1. Lab topology.</figcaption></figure><p><strong>Addressing</strong></p><table><colgroup><col><col><col><col></colgroup><thead><tr><td><p>Node</p></td><td><p>Role</p></td><td><p>Loopback / overlay address</p></td><td><p>Links</p></td></tr></thead><tbody><tr><td><p>Controller-1</p></td><td><p>SD-WAN RR, eBGP to Cisco RR</p></td><td><p>10.2.0.0 (tvi-0/3.0, BGPLU-Control-VR)</p></td><td><p>overlay to PE1 and ASBR1</p></td></tr><tr><td><p>PE1 (Branch-1)</p></td><td><p>Versa L3VPN PE</p></td><td><p>10.2.0.5</p></td><td><p>vni-0/1.100 172.16.100.1/24 (RED-VR), vni-0/1.200 172.16.200.1/24 (BLUE-VR)</p></td></tr><tr><td><p>ASBR1 (Branch-2)</p></td><td><p>SD-WAN &harr; BGP-LU stitching</p></td><td><p>10.2.0.7</p></td><td><p>vni-0/1.300 10.0.100.1/24 to ASBR2</p></td></tr><tr><td><p>ASBR2 (C8000V)</p></td><td><p>LU &harr; LDP stitching</p></td><td><p>Lo0 3.3.3.3</p></td><td><p>Gi2.300 10.0.100.2/24, Gi3 10.2.50.2/24 (core)</p></td></tr><tr><td><p>RR (C8000V)</p></td><td><p>VPNv4/EVPN RR, eBGP to Controller</p></td><td><p>Lo0 5.5.5.5</p></td><td><p>Gi3 10.2.50.5/24</p></td></tr><tr><td><p>PE2 (C8000V)</p></td><td><p>Cisco L3VPN PE</p></td><td><p>Lo0 4.4.4.4</p></td><td><p>Gi2 10.2.50.4/24, Gi3.100 172.16.101.1/24 (RED), Gi3.200 172.16.201.1/24 (BLUE)</p></td></tr><tr><td><p>CE1 (IOL-L2, VRF-lite)</p></td><td><p>host behind PE1</p></td><td><p>Vlan100 172.16.100.10 (RED), Vlan200 172.16.200.10 (BLUE)</p></td><td><p>trunk to PE1 vni-0/1</p></td></tr><tr><td><p>CE2 (IOL-L2, VRF-lite)</p></td><td><p>host behind PE2</p></td><td><p>Vlan100 172.16.101.10 (RED), Vlan200 172.16.201.10 (BLUE)</p></td><td><p>trunk to PE2 Gi3</p></td></tr></tbody></table><p><strong>VRFs and route targets</strong></p><table><thead><tr><td><p>VRF</p></td><td><p>Versa (Director-created)</p></td><td><p>Cisco PE2</p></td><td><p>Shared RT added on VOS</p></td></tr></thead><tbody><tr><td><p>RED</p></td><td><p>RED-VR, RD 3L:101, RT target:3L:3</p></td><td><p>rd 65002:100, rt both 3:3</p></td><td><p>target:3:3</p></td></tr><tr><td><p>BLUE</p></td><td><p>BLUE-VR, RD 4L:101, RT target:4L:3</p></td><td><p>rd 65002:200, rt both 4:4</p></td><td><p>target:4:4</p></td></tr></tbody></table><p>The Director-generated <code>3L:3</code> is the 4-byte-AS extended-community type; Cisco <code>3:3</code> is the 2-byte type. They never match, so the 2-byte targets were added on the VOS VRFs (trap 3).</p><h2 id="prerequisites">Prerequisites</h2><p>A working SD-WAN head-end (Director 23.1.2, one Controller, two branches in one organization) is the starting point; everything below was added on top of the Director-generated configuration from the VOS CLI after <code>vsh allow-cli</code>.</p><table><colgroup><col><col></colgroup><thead><tr><td><p>Item</p></td><td><p>Used in this lab</p></td></tr></thead><tbody><tr><td><p>VOS</p></td><td><p>23.1.2-J (build d43d52f) on Controller-1, PE1 (Branch-1), ASBR1 (Branch-2); 4 vCPU / 8 GB each</p></td></tr><tr><td><p>Director</p></td><td><p>23.1.2-J; organization <code>BGPLU</code>, overlay pool 10.2.0.0/16, AS 64512; VRFs RED-VR / BLUE-VR and the routing-instance <code>MPLS-CORE</code> created in the Director GUI</p></td></tr><tr><td><p>Cisco</p></td><td><p>Catalyst 8000V 17.16.01a x3 with <code>license boot level network-premier addon dna-premier</code> (MPLS/VPNv4 CLI is rejected without it; see trap 4)</p></td></tr><tr><td><p>Core IGP</p></td><td><p>IS-IS level-2 wide metrics + LDP between ASBR2, RR and PE2</p></td></tr><tr><td><p>Hosts</p></td><td><p>Two IOL-L2 switches as VRF-lite CEs (SVIs in <code>vrf RED</code> / <code>vrf BLUE</code>, default route to the PE)</p></td></tr><tr><td><p>Lab</p></td><td><p>Cisco CML 2.10, lab <code>Versa-HE-Lab-3-2312-BGPLU</code>; packet capture on the ASBR1&ndash;ASBR2 link via the CML REST <code>/pcap</code> endpoint</p></td></tr></tbody></table><p>Control VR vs. LAN VR: the Director-created <code>BGPLU-Control-VR</code> is already an <code>mpls-vpn-core</code> instance and holds the overlay TVIs, so the eBGP-LU session to the Cisco ASBR and the LU redistribution live there. A separate <code>MPLS-CORE</code> VR was created but left empty; a second MPLS core VR would need paired TVIs to reach the SD-WAN overlay and brings nothing for Option C.</p><h2 id="how-it-works">How it works</h2><p>Option C needs two things across the AS boundary: a labeled path to every PE loopback (BGP-LU) and a VPNv4 session between route reflectors with the next hop left unchanged. In the SD-WAN design both are split between ASBR1 and the Controller.</p><p><strong>Labeled unicast rides the SD-WAN overlay.</strong> The Controller&ndash;branch iBGP sessions in <code>BGPLU-Control-VR</code> get <code>family inet labeled-unicast</code> next to the SD-WAN families. ASBR1 then originates LU routes for the overlay destinations it learns through SD-WAN (<code>redistribute-to-bgp-labeled-unicast</code> with a policy matching <code>protocol sdwan</code>) and sends them, with its own labels, to the Cisco ASBR over eBGP-LU. In the other direction the Cisco loopbacks (3.3.3.3, 4.4.4.4, 5.5.5.5) arrive on ASBR1 with Cisco labels and are reflected by the Controller to PE1 with <code>next-hop-self</code> on ASBR1, so PE1 resolves 4.4.4.4 through ASBR1 over the overlay.</p><p><strong>ASBR2 stitches LU to LDP.</strong> ASBR2 redistributes the two Versa /32s it learns by BGP-LU into IS-IS (route-map on a prefix list), allocates LDP labels for them, and swaps the LDP label to the Versa LU label on Gi2.300 (<code>mpls bgp forwarding</code>). RR and PE2 see 10.2.0.0/32 and 10.2.0.5/32 as ordinary LDP FECs.</p><p><strong>The Controller is the VPNv4 relay, not a data-plane hop.</strong> The Controller already reflects the SD-WAN (VPNv4-derived) routes of every branch. One eBGP multihop group toward the Cisco RR with <code>next-hop-unchanged enable</code> re-advertises them with next hop = PE1 (10.2.0.5) and the PE1 VPN label. The RR applies <code>next-hop-unchanged</code> too, so PE2 pushes [LDP label for 10.2.0.5 | PE1 VPN label] and the packet reaches PE1 via ASBR2 &rarr; ASBR1 &rarr; overlay without touching the Controller. The Controller&ndash;RR TCP session itself is carried on ASBR1's LU label for 10.2.0.0.</p><p><strong>What ASBR1 does with a labeled packet from the Cisco side.</strong> The outer label (24708 for PE1) is a <code>Label-switch</code> entry in the Control-VR FIB whose next hop is the PTVI to PE1; the table shows its outgoing label as <code>65(3)</code>. The VPN label (24705 RED / 24706 BLUE) reaches PE1 over the overlay and PE1 terminates it in the right VRF (<code>VRF-table-label</code>; the hit counts in 6f confirm it). The label stack inside the overlay tunnel was not captured, so whether ASBR1 also sends label 65 in front of the VPN label is open (trap 10). <code>65(3)</code> is not a plain pop: on the MPLS link toward a Cisco implicit-null FEC, VOS puts label 65 on the wire (trap 9). This is the same mechanism SD-WAN uses between branches, which is why no extra tunnel or paired TVI is needed.</p><h2 id="versa-configuration">Versa configuration</h2><p>Everything below is in addition to what Director generates for a standard branch/controller (organization, Control-VR with TVIs, SD-WAN BGP groups, VRFs). All lines were committed from the VOS CLI after <code>vsh allow-cli</code>, which puts the devices out of sync with Director; a Director publish would remove them.</p><h3 id="4a-controller-1-sd-wan-rr-ebgp-to-cisco-rr">4a. Controller-1 (SD-WAN RR, eBGP to Cisco RR)</h3><pre class="cli"><code>set routing-instances BGPLU-Control-VR protocols bgp 1 group Branches family inet labeled-unicast send-label-type allocate
+set routing-instances BGPLU-Control-VR protocols bgp 1 routing-peer-policy TO_SDWAN term LU_Accept action accept
+set routing-instances BGPLU-Control-VR protocols bgp 1 group RR-Cisco type external
+set routing-instances BGPLU-Control-VR protocols bgp 1 group RR-Cisco peer-as 65002
+set routing-instances BGPLU-Control-VR protocols bgp 1 group RR-Cisco local-address tvi-0/3.0
+set routing-instances BGPLU-Control-VR protocols bgp 1 group RR-Cisco next-hop-unchanged enable
+set routing-instances BGPLU-Control-VR protocols bgp 1 group RR-Cisco family inet-vpn unicast
+set routing-instances BGPLU-Control-VR protocols bgp 1 group RR-Cisco family l2vpn evpn
+set routing-instances BGPLU-Control-VR protocols bgp 1 group RR-Cisco neighbor 5.5.5.5</code></pre><ul><li><code>family inet labeled-unicast</code> on the <code>Branches</code> group lets the Controller reflect LU routes between PE1 and ASBR1.</li><li><code>TO_SDWAN term LU_Accept</code> is needed because the Director-generated export policy only has family-specific terms (<code>match family inet</code> is IPv4 unicast only); without a trailing accept the LU routes are silently dropped (trap 1).</li><li><code>next-hop-unchanged enable</code> keeps PE1's loopback as the VPNv4 next hop toward the Cisco RR. No multihop knob is required; the default TTL is 64.</li><li><code>tvi-0/3.0</code> (10.2.0.0) is the Controller's Control-VR TVI; the Cisco RR reaches it through ASBR1's LU label.</li></ul><h3 id="4b-asbr1-branch-2-sd-wan-to-bgp-lu">4b. ASBR1 (Branch-2, SD-WAN to BGP-LU)</h3><pre class="cli"><code># the ASBR link goes into the Control VR (Director created the network MPLS-CORE on vni-0/1.300)
+delete routing-instances MPLS-CORE networks
+set routing-instances BGPLU-Control-VR networks [ MPLS-CORE ]
+set interfaces vni-0/1 unit 300 family mpls
+
+# originate LU for the overlay destinations learned through SD-WAN (Controller 10.2.0.0, PE1 10.2.0.5)
+set routing-instances BGPLU-Control-VR policy-options redistribution-policy TO-LU term SDWAN match protocol sdwan
+set routing-instances BGPLU-Control-VR policy-options redistribution-policy TO-LU term SDWAN action accept
+set routing-instances BGPLU-Control-VR policy-options redistribution-policy TO-LU term SDWAN action set-origin igp
+set routing-instances BGPLU-Control-VR policy-options redistribution-policy TO-LU term SDWAN action set-local-preference 100
+set routing-instances BGPLU-Control-VR policy-options redistribute-to-bgp-labeled-unicast TO-LU
+
+# LU toward the Controller, next-hop-self so PE1 resolves the Cisco loopbacks via ASBR1
+set routing-instances BGPLU-Control-VR protocols bgp 1 group Controllers-Group family inet labeled-unicast send-label-type allocate
+set routing-instances BGPLU-Control-VR protocols bgp 1 group Controllers-Group next-hop-self
+
+# eBGP labeled unicast to the Cisco ASBR
+set routing-instances BGPLU-Control-VR protocols bgp 1 group ASBR2-LU type external
+set routing-instances BGPLU-Control-VR protocols bgp 1 group ASBR2-LU peer-as 65002
+set routing-instances BGPLU-Control-VR protocols bgp 1 group ASBR2-LU local-address 10.0.100.1
+set routing-instances BGPLU-Control-VR protocols bgp 1 group ASBR2-LU family inet labeled-unicast send-label-type allocate
+set routing-instances BGPLU-Control-VR protocols bgp 1 group ASBR2-LU neighbor 10.0.100.2</code></pre><ul><li><code>match protocol sdwan</code> covers both the Controller (SDWAN) and the remote branch (SDWANR) routes; adding a <code>match address</code> term for the overlay prefix produced nothing (see trap 7).</li><li><code>local-address 10.0.100.1</code> on the eBGP group is mandatory: a new group inherits the instance-level <code>local-address</code> (the TVI 10.2.0.7) and the directly connected Cisco neighbour resets the SYN (trap 2).</li><li><code>send-label-type allocate</code> makes VOS allocate a per-prefix label for every LU route it advertises; <code>implicit-null</code> / <code>explicit-null</code> are the alternatives.</li></ul><h3 id="4c-pe1-branch-1-l3vpn-pe">4c. PE1 (Branch-1, L3VPN PE)</h3><pre class="cli"><code>set routing-instances BGPLU-Control-VR protocols bgp 1 group Controllers-Group family inet labeled-unicast
+set routing-instances RED-VR vrf-import-target target:3:3
+set routing-instances RED-VR vrf-export-target target:3:3
+set routing-instances BLUE-VR vrf-import-target target:4:4
+set routing-instances BLUE-VR vrf-export-target target:4:4</code></pre><p>PE1 only needs LU on its Controller session (to learn the Cisco loopbacks with labels) and the 2-byte route targets that match PE2. PE1's own loopback 10.2.0.5/32 does not have to be originated on PE1: ASBR1 already originates it from the SD-WAN route. An optional <code>TO-LU</code> term with <code>match protocol direct</code> / <code>match address 10.2.0.5/32</code> was tested on PE1 as well and is harmless.</p><h3 id="4d-vrfs-director-and-the-iol-l2-ces">4d. VRFs (Director) and the IOL-L2 CEs</h3><p>RED-VR and BLUE-VR were created in Director (organization BGPLU &rarr; Routing Instances, type VRF) and bound to vni-0/1.100 / vni-0/1.200. CE1 behind PE1 is an IOL-L2 switch used as a VRF-lite host:</p><pre class="cli"><code>vrf definition RED
+ address-family ipv4
+vrf definition BLUE
+ address-family ipv4
+interface Ethernet0/0
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan 100,200
+interface Vlan100
+ vrf forwarding RED
+ ip address 172.16.100.10 255.255.255.0
+interface Vlan200
+ vrf forwarding BLUE
+ ip address 172.16.200.10 255.255.255.0
+ip route vrf RED 0.0.0.0 0.0.0.0 172.16.100.1
+ip route vrf BLUE 0.0.0.0 0.0.0.0 172.16.200.1</code></pre><p>CE2 behind PE2 is identical with 172.16.101.10 / 172.16.201.10 and default routes to 172.16.101.1 / 172.16.201.1.</p><h2 id="cisco-ios-xe-configuration">Cisco IOS XE configuration</h2><p>All three routers run Catalyst 8000V 17.16.01a with <code>license boot level network-premier addon dna-premier</code> (reload required). IS-IS and LDP are plain; the Option C specific lines are on ASBR2 and RR.</p><h3 id="5a-asbr2-lu-to-ldp-stitching">5a. ASBR2 (LU to LDP stitching)</h3><details><summary>Show full output (32 lines)</summary><pre class="cli"><code>interface Loopback0
+ ip address 3.3.3.3 255.255.255.255
+ ip router isis
+interface GigabitEthernet2.300
+ encapsulation dot1Q 300
+ ip address 10.0.100.2 255.255.255.0
+ mpls bgp forwarding
+interface GigabitEthernet3
+ ip address 10.2.50.2 255.255.255.0
+ ip router isis
+ mpls ip
+ip prefix-list VERSA-LU seq 5 permit 10.2.0.5/32
+ip prefix-list VERSA-LU seq 10 permit 10.2.0.0/32
+route-map LU-TO-ISIS permit 10
+ match ip address prefix-list VERSA-LU
+router isis
+ net 49.0001.0000.0000.0003.00
+ is-type level-2-only
+ metric-style wide
+ passive-interface Loopback0
+ redistribute bgp 65002 route-map LU-TO-ISIS metric 10
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+router bgp 65002
+ bgp router-id 3.3.3.3
+ neighbor 10.0.100.1 remote-as 64512
+ address-family ipv4
+  network 3.3.3.3 mask 255.255.255.255
+  network 4.4.4.4 mask 255.255.255.255
+  network 5.5.5.5 mask 255.255.255.255
+  neighbor 10.0.100.1 activate
+  neighbor 10.0.100.1 send-label</code></pre></details><p><code>mpls bgp forwarding</code> on the ASBR link enables MPLS on an interface with no LDP; <code>send-label</code> turns the IPv4 session into labeled unicast. On 17.16.01a <code>redistribute bgp ... level-2</code> is rejected under <code>router isis</code> (no level keyword); with <code>is-type level-2-only</code> the plain form is equivalent.</p><h3 id="5b-rr-vpnv4-evpn-reflector-ebgp-multihop-to-the-controller">5b. RR (VPNv4/EVPN reflector, eBGP multihop to the Controller)</h3><details><summary>Show full output (35 lines)</summary><pre class="cli"><code>interface Loopback0
+ ip address 5.5.5.5 255.255.255.255
+ ip router isis
+interface GigabitEthernet3
+ ip address 10.2.50.5 255.255.255.0
+ ip router isis
+ mpls ip
+router isis
+ net 49.0001.0000.0000.0005.00
+ is-type level-2-only
+ metric-style wide
+ passive-interface Loopback0
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+router bgp 65002
+ bgp router-id 5.5.5.5
+ neighbor 4.4.4.4 remote-as 65002
+ neighbor 4.4.4.4 update-source Loopback0
+ neighbor 10.2.0.0 remote-as 64512
+ neighbor 10.2.0.0 ebgp-multihop 255
+ neighbor 10.2.0.0 update-source Loopback0
+ address-family vpnv4
+  neighbor 4.4.4.4 activate
+  neighbor 4.4.4.4 send-community extended
+  neighbor 4.4.4.4 route-reflector-client
+  neighbor 10.2.0.0 activate
+  neighbor 10.2.0.0 send-community extended
+  neighbor 10.2.0.0 next-hop-unchanged
+ address-family l2vpn evpn
+  neighbor 4.4.4.4 activate
+  neighbor 4.4.4.4 send-community extended
+  neighbor 4.4.4.4 route-reflector-client
+  neighbor 10.2.0.0 activate
+  neighbor 10.2.0.0 send-community extended
+  neighbor 10.2.0.0 next-hop-unchanged</code></pre></details><p>The RR reaches 10.2.0.0 through the IS-IS route ASBR2 redistributed, with an LDP label that ASBR2 swaps to the Versa LU label 24707. <code>next-hop-unchanged</code> on both address families keeps the Versa PE loopback as next hop toward PE2.</p><h3 id="5c-pe2-l3vpn-pe">5c. PE2 (L3VPN PE)</h3><details><summary>Show full output (47 lines)</summary><pre class="cli"><code>vrf definition RED
+ rd 65002:100
+ address-family ipv4
+  route-target both 3:3
+vrf definition BLUE
+ rd 65002:200
+ address-family ipv4
+  route-target both 4:4
+interface Loopback0
+ ip address 4.4.4.4 255.255.255.255
+ ip router isis
+interface Loopback100
+ vrf forwarding RED
+ ip address 172.16.100.254 255.255.255.255
+interface Loopback200
+ vrf forwarding BLUE
+ ip address 172.16.200.254 255.255.255.255
+interface GigabitEthernet2
+ ip address 10.2.50.4 255.255.255.0
+ ip router isis
+ mpls ip
+interface GigabitEthernet3.100
+ encapsulation dot1Q 100
+ vrf forwarding RED
+ ip address 172.16.101.1 255.255.255.0
+interface GigabitEthernet3.200
+ encapsulation dot1Q 200
+ vrf forwarding BLUE
+ ip address 172.16.201.1 255.255.255.0
+router isis
+ net 49.0001.0000.0000.0004.00
+ is-type level-2-only
+ metric-style wide
+ passive-interface Loopback0
+mpls label protocol ldp
+mpls ldp router-id Loopback0 force
+router bgp 65002
+ bgp router-id 4.4.4.4
+ neighbor 5.5.5.5 remote-as 65002
+ neighbor 5.5.5.5 update-source Loopback0
+ address-family vpnv4
+  neighbor 5.5.5.5 activate
+  neighbor 5.5.5.5 send-community extended
+ address-family ipv4 vrf RED
+  redistribute connected
+ address-family ipv4 vrf BLUE
+  redistribute connected</code></pre></details><h2 id="verification">Verification</h2><h3 id="6a-bgp-sessions">6a. BGP sessions</h3><p>ASBR1 has the eBGP-LU session to ASBR2 (3 Cisco loopbacks in, 2 Versa /32s out) and the iBGP session to the Controller; the Controller has the eBGP session to the Cisco RR (4 VPNv4 prefixes each way) next to its two branch sessions.</p><pre class="cli"><code>admin@Branch-2-cli&gt; show bgp neighbor brief
+Neighbor        V  MsgRcvd   MsgSent    Uptime     State/PfxRcd  PfxSent AS
+10.0.100.2      4  263       275        01:57:33   3             2       65002
+10.2.0.0        4  486       434        02:41:12   19            11      64512
+
+admin@Controller-1-cli&gt; show bgp neighbor brief
+Neighbor        V  MsgRcvd   MsgSent    Uptime     State/PfxRcd  PfxSent AS
+5.5.5.5         4  267       280        01:57:39   4             4       65002
+10.2.0.5        4  387       413        02:41:18   9             30      64512
+10.2.0.7        4  389       415        02:41:19   11            30      64512</code></pre><h3 id="6b-labeled-unicast">6b. Labeled unicast</h3><p>ASBR2 receives the two Versa /32s with ASBR1's labels and allocates LDP labels for them; its LFIB swaps LDP 19/20 to LU 24707/24708 toward ASBR1.</p><pre class="cli"><code>ASBR-2#show bgp ipv4 unicast labels
+   Network          Next Hop      In label/Out label
+   3.3.3.3/32       0.0.0.0         imp-null/nolabel
+   4.4.4.4/32       10.2.50.4       16/nolabel
+   5.5.5.5/32       10.2.50.5       17/nolabel
+   10.2.0.0/32      10.0.100.1      nolabel/24707
+   10.2.0.5/32      10.0.100.1      nolabel/24708
+
+ASBR-2#show mpls forwarding-table
+Local      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop
+16         Pop Label  4.4.4.4/32       0             Gi3        10.2.50.4
+17         Pop Label  5.5.5.5/32       1734          Gi3        10.2.50.5
+19         24707      10.2.0.0/32      796           Gi2.300    10.0.100.1
+20         24708      10.2.0.5/32      0             Gi2.300    10.0.100.1
+
+ASBR-2#show mpls ldp bindings 10.2.0.5 32
+  lib entry: 10.2.0.5/32, rev 16
+        local binding:  label: 20
+        remote binding: lsr: 4.4.4.4:0, label: 21
+        remote binding: lsr: 5.5.5.5:0, label: 19</code></pre><p>On the Versa side the Cisco loopbacks are in the Control VR of ASBR1, the Controller and PE1 (next hop 10.2.0.7 = ASBR1 after next-hop-self), and PE1 sees the Controller's /32 as an LU route with ASBR1's label:</p><pre class="cli"><code>admin@Branch-1-cli&gt; show route routing-instance BGPLU-Control-VR | match &quot;4.4.4.4|5.5.5.5&quot;
+BGP    N/A  +4.4.4.4/32          0.0.0.0         00:16:04 Indirect
+BGP    N/A  +5.5.5.5/32          0.0.0.0         01:57:11 Indirect
+
+admin@Branch-1-cli&gt; show route table label.ipv4.unicast receive-protocol bgp 10.2.0.0
+Routing entry for 10.2.0.0/32
+   Peer Address       : 10.2.0.0
+   Next-hop           : 10.2.0.7
+   Label              : 24707
+   Origin             : Igp
+   Best               : true</code></pre><h3 id="6c-vpnv4-with-next-hop-unchanged">6c. VPNv4 with next hop unchanged</h3><p>The Cisco RR holds PE1's VRF prefixes with next hop 10.2.0.5 and PE1's VPN labels 24705/24706; PE2 imports them and builds the stack [LDP 20 | 24705].</p><pre class="cli"><code>RR#show bgp vpnv4 unicast all 172.16.100.0/24
+BGP routing table entry for 3:101:172.16.100.0/24, version 8
+  64512
+    10.2.0.5 (metric 20) (via default) from 10.2.0.0 (10.2.0.0)
+      Origin IGP, localpref 100, valid, external, best
+      Extended Community: RT:3:3 RT:3:3
+      mpls labels in/out nolabel/24705
+
+PE-2#show ip cef vrf RED 172.16.100.1 detail
+172.16.100.0/24, epoch 2, flags [rib defined all labels]
+  recursive via 10.2.0.5 label 24705
+    nexthop 10.2.50.2 GigabitEthernet2 label 20-(local:21)
+
+admin@Branch-1-cli&gt; show route routing-instance RED-VR | match 172.16
+conn   N/A  +172.16.100.0/24     0.0.0.0         03:21:29 vni-0/1.100
+local  N/A  +172.16.100.1/32     0.0.0.0         03:21:29 directly connected
+BGP    N/A  +172.16.100.254/32   4.4.4.4         00:03:33 Indirect
+BGP    N/A  +172.16.101.0/24     4.4.4.4         00:01:30 Indirect</code></pre><p>6d. Data plane</p><table><colgroup><col><col></colgroup><thead><tr><td><p>Test</p></td><td><p>Result</p></td></tr></thead><tbody><tr><td><p>PE1 RED &rarr; PE2 Lo100 172.16.100.254 (source 172.16.100.1)</p></td><td><p>5/5, ~2 ms</p></td></tr><tr><td><p>PE1 BLUE &rarr; PE2 Lo200 172.16.200.254</p></td><td><p>5/5</p></td></tr><tr><td><p>PE2 vrf RED &rarr; PE1 172.16.100.1 / vrf BLUE &rarr; 172.16.200.1</p></td><td><p>3/3, 3/3</p></td></tr><tr><td><p>CE1 RED 172.16.100.10 &rarr; CE2 RED 172.16.101.10</p></td><td><p>4/5 (first = ARP)</p></td></tr><tr><td><p>CE1 BLUE 172.16.200.10 &rarr; CE2 BLUE 172.16.201.10</p></td><td><p>4/5</p></td></tr><tr><td><p>CE2 RED &rarr; CE1 RED / CE2 BLUE &rarr; CE1 BLUE</p></td><td><p>5/5, 5/5</p></td></tr><tr><td><p>CE1 RED &rarr; CE2 BLUE 172.16.201.10 (cross-VRF)</p></td><td><p>unreachable from PE1 &mdash; isolation kept</p></td></tr></tbody></table><pre class="cli"><code>CE1#traceroute vrf RED 172.16.101.10 source 172.16.100.10 numeric
+  1 172.16.100.1 1 msec 0 msec 0 msec                 PE1
+  2  *  *  *                                           ASBR1 (label-switched over the overlay, no ICMP)
+  3 10.0.100.2 [MPLS: Labels 16/23 Exp 0] 3 msec      ASBR2
+  4 172.16.101.1 12 msec 2 msec 1 msec                PE2
+  5 172.16.101.10 1 msec *  4 msec                     CE2
+
+CE2#traceroute vrf BLUE 172.16.200.10 source 172.16.201.10 numeric
+  1 172.16.201.1 1 msec                                PE2
+  2 10.2.50.2 [MPLS: Labels 20/24706 Exp 0] 2 msec     ASBR2 (LDP 20 for 10.2.0.5 + PE1 BLUE label)
+  3  *  *  *                                           ASBR1
+  4 172.16.200.1 2 msec                                PE1
+  5 172.16.200.10 3 msec                               CE1</code></pre><h3 id="6e-label-path-hop-by-hop">6e. Label path, hop by hop</h3><p>In both directions the VPN label stays the same from PE to PE, while the transport label is rewritten at every hop: BGP-LU on the Versa side, LDP in the Cisco core. Each step shows the command, the relevant output and what that line does to the packet.</p><p>This walk was recorded on a second build of the same design with a different address plan; the configuration is identical apart from the addresses: overlay 10.3.0.0/16 (PE1 10.3.0.5, ASBR1 10.3.0.7, Controller 10.3.0.0), Cisco loopbacks 172.31.3.2 (ASBR2), 172.31.3.4 (PE2) and 172.31.3.5 (RR), ASBR link 172.31.100.0/24, VRF RED subnets 172.17.100.0/24 behind PE1 and 172.17.101.0/24 behind PE2.</p><pre class="cli"><code>CE1 -&gt; CE2:  PE1 [24706 | 18] -&gt; ASBR1 swap -&gt; [16 | 18] -&gt; ASBR2 pop -&gt; [18] -&gt; PE2 -&gt; RED
+CE2 -&gt; CE1:  PE2 [20 | 24705] -&gt; ASBR2 swap -&gt; [24709 | 24705] -&gt; ASBR1 -&gt; overlay -&gt; PE1 -&gt; RED
+                   outer = transport (BGP-LU or LDP), inner = VPN label</code></pre><p><strong>Direction 1, CE1 to CE2</strong></p><p>PE1 takes the inner label from the VPN route and the outer label from the BGP-LU route that resolves the VPN next hop.</p><pre class="cli"><code>admin@Branch-1-PE1-cli&gt; show route table l3vpn.ipv4.unicast receive-protocol bgp 172.17.101.0/24 exact
+Routing entry for 172.17.101.0/24
+   Peer Address       : 10.3.0.0                 &lt;- Controller reflects PE2's VPNv4 route
+   Route Distinguisher: 65002:100
+   Next-hop           : 172.31.3.4               &lt;- PE2 loopback, unchanged by RR and Controller
+   VPN Label          : 18                       &lt;- INNER label: PE2's RED label
+
+admin@Branch-1-PE1-cli&gt; show route table label.ipv4.unicast receive-protocol bgp
+Routing entry for 172.31.3.4/32
+   Peer Address       : 10.3.0.0                 &lt;- Controller reflects ASBR1's BGP-LU route
+   Next-hop           : 10.3.0.7                 &lt;- ASBR1 (next-hop-self toward the Controller)
+   Label              : 24706                    &lt;- OUTER label: ASBR1's BGP-LU label for PE2</code></pre><p>PE1 sends <code>[24706 | 18]</code> to ASBR1 through the SD-WAN tunnel. The tunnel is IPsec, so this stack is read from the two routes and ASBR1's counter, not from a capture.</p><pre class="cli"><code>ASBR1  vsm-vcsn0&gt; show vsm mpls-label-table          (vsh connect vsmd)
+  Label  |    NH Type      | FIB  | Core | TNT |  Proto  |   LSR[OLabel/OIF/NH]    | Hit Count
+   24706 |    Label-switch |   10 |    0 |   2 |    NONE | 16/1050/172.31.100.2    |   12153
+           &lt;- 24706 swapped to 16 (ASBR2's BGP-LU label for PE2); inner VPN label 18 untouched
+           &lt;- OIF 1050 = vni-0/1.300 toward ASBR2; FIB 10 = BGPLU-Control-VR
+           &lt;- on the ASBR link the capture shows [16 | 18]
+
+ASBR2#show mpls forwarding-table
+16         Pop Label  172.31.3.4/32    3121190       Gi3        172.31.50.4
+           &lt;- [16 | 18] in, 16 popped because PE2 advertises implicit-null, [18] to PE2
+
+PE2#show mpls ldp bindings
+  lib entry: 172.31.3.4/32, rev 4
+        local binding:  label: imp-null          &lt;- &quot;send to me without a transport label&quot;
+
+PE2#show bgp vpnv4 unicast all labels
+   172.17.101.0/24  0.0.0.0         18/nolabel(RED)        &lt;- label 18 belongs to VRF RED
+
+PE2#show mpls forwarding-table vrf RED
+18         No Label   172.17.101.0/24[V]   3118682       aggregate/RED
+           &lt;- 18 removed, IP lookup in RED, out Gi3.100 to CE2</code></pre><p><strong>Direction 2, CE2 to CE1</strong></p><details><summary>Show full output (34 lines)</summary><pre class="cli"><code>PE2#show bgp vpnv4 unicast vrf RED 172.17.100.0/24
+    10.3.0.5 (metric 20) from 172.31.3.5           &lt;- next hop = PE1 overlay address
+      Extended Community: RT:3:3
+      mpls labels in/out nolabel/24705             &lt;- INNER label: PE1's RED label
+
+PE2#show ip cef vrf RED 172.17.100.10 detail
+  recursive via 10.3.0.5 label 24705
+    nexthop 172.31.50.2 GigabitEthernet2 label 20  &lt;- OUTER label: ASBR2's LDP label for 10.3.0.5
+
+PE2#show mpls ldp bindings 10.3.0.5 32
+        remote binding: lsr: 172.31.3.5:0, label: 19   &lt;- RR: kept (liberal retention), not used
+        remote binding: lsr: 172.31.3.2:0, label: 20   &lt;- ASBR2 = IGP next hop: used
+
+ASBR2#show bgp ipv4 unicast labels
+   10.3.0.5/32      172.31.100.1    nolabel/24709      &lt;- ASBR1's BGP-LU label for PE1
+
+ASBR2#show mpls forwarding-table
+20         24709      10.3.0.5/32      3169844       Gi2.300    172.31.100.1
+           &lt;- [20 | 24705] in, 20 swapped to 24709, inner 24705 untouched
+           &lt;- on the ASBR link the capture shows [24709 | 24705]
+
+ASBR1  vsm-vcsn0&gt; show vsm mpls-label-table
+   24709 |    Label-switch |   10 |    0 |   2 |    NONE | 65(3)/1055/10.3.0.5     |    6076
+           &lt;- 24709 ends here; OIF 1055 = PTVI to PE1; inner 24705 carried to PE1
+
+ASBR1  vsm-vcsn0&gt; show vsf tunnel branch-table
+&lt;  101,      1&gt; | Branch-1-PE1 | CT PTVI 1054 (10.3.0.4) | ET PTVI 1055 (10.3.0.5)   &lt;- 1055 is PE1
+
+PE1    vsm-vcsn0&gt; show vsm mpls-label-table
+   24705 | VRF-table-label |   14 |   10 |   2 |    NONE |                         |    2067
+           &lt;- FIB 14 = RED-VR (show vunet route summary), Core FIB 10 = BGPLU-Control-VR
+
+admin@Branch-1-PE1-cli&gt; show route routing-instance RED-VR | match 172.17.100
+conn   N/A  +172.17.100.0/24     0.0.0.0     vni-0/1.100     &lt;- out to CE1</code></pre></details><p><strong>Reading the outputs</strong></p><ul><li><code>show vsm mpls-label-table</code> (vsmd) lists only labels the node receives: <code>Label-switch</code> = transit, <code>VRF-table-label</code> = the label ends here and selects a VRF (<code>FIB</code>), <code>Core FIB</code> = the VRF's <code>mpls-vpn-core-instance</code>, <code>TNT</code> = local tenant id. Labels a node pushes appear in the route views (<code>ipv4.unicast</code>, <code>label.ipv4.unicast</code>); those views can show only part of the routes in use (trap 5).</li><li>Every node has its own label space, so one number can mean different things on different nodes: 24705 is PE1's RED VPN label and also ASBR1's BGP-LU label for the Controller; 18 is PE2's RED VPN label, a VOS system label (<code>Next-proto</code>) and ASBR2's LDP label for 172.31.100.1/32. A node looks up only the outer label, so they never collide. VOS appears to allocate dynamic labels from 24704 upward on every node.</li><li>Implicit-null is a signal and never appears on the wire: with it PE2 receives only <code>[18]</code>; with explicit-null the packet would arrive as <code>[0 | 18]</code>.</li><li>The stack inside the PE1-ASBR1 tunnel is inferred, not captured; whether ASBR1 sends <code>[24705]</code> or <code>[65 | 24705]</code> into the tunnel is open (trap 10). Useful VOS data-path commands are documented in <a href="https://docs.versa-networks.com/Secure_SD-WAN/03_Troubleshooting/Troubleshoot_SD-WAN_Data_Path">Troubleshoot the SD-WAN Data Path</a>.</li></ul><p>6f. VOS forwarding plane</p><p><code>vsh connect vsmd</code> &rarr; <code>show vsm mpls-label-table</code> shows how ASBR1 handles each label (FIB 10 = BGPLU-Control-VR; OIF 1055 = vni-0/1.300, 1059 = PTVI to PE1, 1031 = PTVI to the Controller). The LU labels ASBR1 allocated for Cisco destinations are label-switch entries toward the ASBR link; the ones for overlay destinations point at the PTVI with an implicit-null outgoing label.</p><pre class="cli"><code>vsm-vcsn0&gt; show vsm mpls-label-table
+  Label  |    NH Type      | FIB  | Core | Lcl |  Proto  |   LSR[OLabel/OIF/NH]   |  Hit Count
+   24712 |    Label-switch |   10 |    0 |   2 |    NONE | 16/1055/10.0.100.2     |        77    overlay -&gt; PE2 4.4.4.4, swap to Cisco LU 16
+   24709 |    Label-switch |   10 |    0 |   2 |    NONE | 17/1055/10.0.100.2     |      1008    overlay -&gt; RR 5.5.5.5, swap to Cisco LU 17
+   24708 |    Label-switch |   10 |    0 |   2 |    NONE | 65(3)/1059/10.2.0.5    |        64    Cisco -&gt; PE1 via PTVI; stack inside the tunnel not captured (trap 10)
+   24707 |    Label-switch |   10 |    0 |   2 |    NONE | 65(3)/1031/10.2.0.0    |       500    Cisco -&gt; Controller (BGP session)
+   24711 |    Label-switch |   10 |    0 |   2 |    NONE | 65(3)/1055/10.0.100.2  |         0    3.3.3.3 (implicit-null from ASBR2): label 65 goes on the wire, ASBR2 drops it (trap 9)
+   24705 | VRF-table-label |   16 |   10 |   2 |    NONE |                        |         0    RED-VR
+   24706 | VRF-table-label |   13 |   10 |   2 |    NONE |                        |         0    BLUE-VR
+      65 | VRF-table-label |   10 |   10 |   2 |    NONE |                        |     31673    Control-VR table label</code></pre><p>On PE1 the same table shows 24705 (RED-VR) and 24706 (BLUE-VR) as <code>VRF-table-label</code> entries with hit counts 35 and 29: the VPN labels PE2 pushes terminate in the right VRF. <code>show vunet route summary</code> lists the VR &rarr; FIB id mapping (per node); <code>65(3)</code> shows label 65 (the Control-VR table label) with the implicit-null value 3 in brackets. It is not a plain pop: toward a Cisco implicit-null FEC on the MPLS link, VOS sends label 65 on the wire (trap 9). These commands are documented in <a href="https://docs.versa-networks.com/Secure_SD-WAN/03_Troubleshooting/Troubleshoot_SD-WAN_Data_Path">Troubleshoot the SD-WAN Data Path</a>.</p><h2 id="notes">Notes</h2><ol><li><strong>Director's Control-VR export policy drops labeled unicast.</strong> <code>TO_SDWAN</code> only has family-specific terms and <code>match family inet</code> means IPv4 unicast only, so LU routes hit the implicit reject. Add a trailing accept term (or a term with <code>match family inet-labeled-unicast</code>).</li><li><strong>A new eBGP group inherits the instance-level </strong><code><strong>local-address</strong></code><strong>.</strong> The session to the directly connected Cisco ASBR never leaves Connect: Cisco <code>debug ip tcp transactions</code> shows SYNs from the TVI address 10.2.0.7 being reset. Set <code>local-address</code> to the link IP on the group.</li><li><strong>Route-target type mismatch.</strong> Director writes <code>target:3L:3</code> (4-byte-AS type 0x02); Cisco <code>3:3</code> is the 2-byte type 0x00. Nothing is imported in either direction until matching targets are added on one side.</li><li><strong>C8000V needs </strong><code><strong>license boot level network-premier addon dna-premier</strong></code> (plus reload) before any MPLS or VPNv4 CLI is accepted; the form without <code>addon</code> returns <code>% Incomplete command</code> and the reload is wasted.</li><li><strong>VOS LU show views are unreliable.</strong> <code>show route table label.ipv4.unicast receive-protocol|advertising-protocol bgp &lt;peer&gt;</code> is often empty although the Cisco peer holds the labels, and the Controller's <code>show bgp summary</code> &quot;ipv4 label&quot; counters stay at zero. Verify on the Cisco side, in <code>show vsm mpls-label-table</code>, or on the wire.</li><li><strong>ASBR1's own TVI is not an LU FEC.</strong> <code>match protocol sdwan</code> covers the Controller and remote-branch routes but not ASBR1's own 10.2.0.7/32, so the Cisco RR cannot resolve VRF routes whose next hop is ASBR1 (RD 2:102 172.22.2.0/24 stays non-best). Add a <code>match protocol direct</code> term for 10.2.0.7/32 if Branch-2's own LAN must be reachable from the Cisco side.</li><li><code><strong>match address</strong></code><strong> on the LU origination policy produced nothing.</strong> <code>match protocol sdwan</code> + <code>match address 10.2.0.0/16</code> originated no LU route; the same term without the address match worked. Keep the origination policy protocol-based.</li><li><strong>IOS XE 17.16.01a rejects </strong><code><strong>redistribute bgp ... level-2</strong></code><strong> under </strong><code><strong>router isis</strong></code><strong>.</strong> Use the form without a level keyword; with <code>is-type level-2-only</code> the result is the same.</li><li><strong>VOS puts label 65 on the wire for a Cisco implicit-null FEC.</strong> ASBR2 advertises its own loopback 3.3.3.3 with implicit-null, and ASBR1's label table shows <code>65(3)/1055/10.0.100.2</code> for it. A capture on the ASBR1&ndash;ASBR2 link shows the packet leaving ASBR1 with label 65 (the Control-VR table label) instead of unlabeled, and ASBR2 drops it. Effect: traffic from Versa toward an implicit-null FEC on the Cisco side fails, for example replies to pings sourced from 3.3.3.3. L3VPN traffic between the PEs and the Controller&ndash;RR BGP session are not affected, because their FECs carry real labels (16, 17). Whether this is a bug or expected behaviour was not determined.</li><li><strong>The label stack inside the PE1&ndash;ASBR1 overlay tunnel was not captured.</strong> ASBR1 shows <code>65(3)</code> toward the PTVI for PE1 (24708) and for the Controller (24707), the same form as in trap 9, so ASBR1 may send <code>[65 | 24705]</code> rather than <code>[24705]</code> into the tunnel. End-to-end traffic works either way (the VRF-table-label hit counts on PE1 show the VPN label arrives), so the results in this article do not depend on it.</li></ol>
+<footer><div>
+  Field notes · Eniz Aksoy · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
+  <div class="disc">Lab notes for education, written with AI assistance. All commands and outputs are from the author's lab. Addresses are private lab ranges. Lab guide only: not an official Versa or Cisco procedure.</div>
+</div></footer></main></div>
+
+
+<div id="zoom"><img alt=""></div>
+<script>
+const links=[...document.querySelectorAll('.side a')];
+const heads=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+function spy(){let i=0;heads.forEach((h,k)=>{if(h&&h.getBoundingClientRect().top<120)i=k});
+ links.forEach((a,k)=>a.classList.toggle('on',k===i));}
+addEventListener('scroll',spy,{passive:true});spy();
+const z=document.getElementById('zoom');
+document.querySelectorAll('main img').forEach(im=>im.onclick=()=>{z.firstElementChild.src=im.src;z.style.display='flex'});
+z.onclick=()=>z.style.display='none';
+</script>
+</body>
+</html>

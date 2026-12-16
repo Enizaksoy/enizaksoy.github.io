@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Complete monitoring solution for lossless ethernet/RoCE/RDMA networks with Prometheus and Grafana">
-    <title>Lossless Ethernet Monitoring | Eniz Aksoy</title>
-    <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lossless Ethernet Monitoring | Eniz Aksoy</title>
+
+<style>
         :root { --primary: #10b981; --secondary: #059669; --accent: #06b6d4; --text: #1f2937; --text-light: #6b7280; --bg: #ffffff; --bg-alt: #f3f4f6; --bg-code: #1e293b; --border: #e5e7eb; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', sans-serif; line-height: 1.7; color: var(--text); background: var(--bg); }
@@ -36,25 +36,123 @@
         footer { background: var(--bg-code); color: #94a3b8; text-align: center; padding: 30px 20px; margin-top: 50px; }
         footer a { color: var(--accent); }
     </style>
+<style id="linerate-layout">
+/* LineRate wiki-style layout, applied over a legacy article's own CSS */
+:root{
+  --lr-ink:#172B4D; --lr-soft:#5E6C84; --lr-line:#DFE1E6; --lr-raised:#F4F5F7; --lr-blue:#0052CC;
+  --lr-sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --lr-mono:"Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+  /* legacy variables mapped to the wiki palette */
+  --bg:#FFFFFF; --bg-alt:#F4F5F7; --bg-color:#FFFFFF; --bg-secondary:#F4F5F7; --bg-dark:#FFFFFF; --bg-card:#FFFFFF; --card-bg:#FFFFFF;
+  --bg-code:#F4F5F7; --code-bg:#F4F5F7; --code-text:#172B4D;
+  --text:#172B4D; --text-color:#172B4D; --text-primary:#172B4D; --text-light:#5E6C84; --text-secondary:#5E6C84;
+  --border:#DFE1E6; --border-color:#DFE1E6;
+  --primary:#0052CC; --primary-color:#0052CC; --primary-dark:#0747A6; --secondary:#0747A6; --secondary-color:#0747A6;
+  --accent:#0052CC; --accent-color:#0052CC; --accent-blue:#0052CC; --accent-green:#006644; --accent-orange:#974F0C;
+  --accent-purple:#5243AA; --accent-red:#BF2600; --info:#0052CC; --success:#006644; --success-color:#006644;
+  --warning:#974F0C; --warning-color:#974F0C; --danger:#BF2600; --sidebar-width:0px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body.lr{margin:0!important;padding:0!important;background:#fff!important;color:var(--lr-ink)!important;
+  font-family:var(--lr-sans)!important;font-size:16px!important;line-height:1.6!important;display:block!important}
+.lr a{color:var(--lr-blue)}
+.lr-top{border-bottom:1px solid var(--lr-line);background:var(--lr-raised)}
+.lr-top .bar{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.lr-top .brand{font-weight:700;font-size:19px;color:var(--lr-ink);text-decoration:none;font-family:var(--lr-sans)}
+.lr-top .brand b{color:#0B7A6F}
+.lr-top nav a{font-size:14px;color:var(--lr-soft);text-decoration:none;margin-left:18px;font-family:var(--lr-sans)}
+.lr-top nav a:hover{color:var(--lr-blue)}
+.lr .page{max-width:1320px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:44px}
+.lr .side{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:28px 0 40px;font-size:13.5px;
+  border-right:1px solid var(--lr-line);background:none;width:auto;left:auto;height:auto;transform:none}
+.lr .side .lbl{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lr-soft);margin:0 0 10px}
+.lr .side a{display:block;padding:4px 12px 4px 10px;color:var(--lr-soft);text-decoration:none;border-left:3px solid transparent;line-height:1.35}
+.lr .side a.l3{padding-left:24px;font-size:12.5px}
+.lr .side a:hover{color:var(--lr-ink);background:var(--lr-raised)}
+.lr .side a.on{color:var(--lr-blue);border-left-color:var(--lr-blue);background:#E9F2FF;font-weight:600}
+.lr-main{padding:30px 0 70px;min-width:0;margin:0!important;max-width:none!important}
+.lr .crumb{font-size:12.5px;color:var(--lr-soft)}
+.lr h1.lr-h1{font-size:30px;line-height:1.22;margin:.25em 0 .3em;font-weight:700;color:var(--lr-ink);background:none;-webkit-text-fill-color:currentColor}
+.lr .lede{font-size:17px;color:var(--lr-soft);margin:0 0 1.2em;max-width:900px}
+/* neutralise old wrappers */
+.lr-body .container,.lr-body .main-content,.lr-body .content,.lr-body main,.lr-body article{max-width:none!important;margin:0!important;padding:0!important;
+  background:none!important;box-shadow:none!important;border:0!important;width:auto!important}
+.lr-body section{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;border-radius:0!important}
+.lr-body .section-panel{display:block!important;animation:none!important}
+.lr-body .card{background:#fff!important;border:1px solid var(--lr-line)!important;box-shadow:none!important;border-radius:4px!important}
+/* typography */
+.lr-body,.lr-body p,.lr-body li,.lr-body td{color:var(--lr-ink)}
+.lr-body h2{font-size:22px!important;margin:2em 0 .5em!important;font-weight:600!important;color:var(--lr-ink)!important;
+  background:none!important;-webkit-text-fill-color:currentColor!important;border:0!important;padding:0!important;font-family:var(--lr-sans)!important}
+.lr-body h3{font-size:17px!important;margin:1.5em 0 .4em!important;font-weight:600!important;color:var(--lr-ink)!important;
+  background:none!important;-webkit-text-fill-color:currentColor!important;border:0!important;padding:0!important;font-family:var(--lr-sans)!important}
+.lr-body h4{color:var(--lr-ink)!important;font-family:var(--lr-sans)!important}
+.lr-body h2::before,.lr-body h2::after,.lr-body h3::before{display:none!important}
+.lr-body p,.lr-body ul,.lr-body ol{max-width:900px}
+/* code: light, like the wiki */
+.lr-body pre,.lr-body .diagram,.lr-body .topology,.lr-body .topology-ascii,.lr-body .code-block{
+  font-family:var(--lr-mono)!important;font-size:13px!important;line-height:1.5!important;background:var(--lr-raised)!important;
+  color:var(--lr-ink)!important;border:1px solid var(--lr-line)!important;border-radius:4px!important;box-shadow:none!important;
+  padding:12px 14px!important;overflow-x:auto!important;white-space:pre!important}
+.lr-body pre code,.lr-body .diagram code{background:none!important;color:inherit!important;padding:0!important}
+.lr-body code{font-family:var(--lr-mono);font-size:.88em;background:var(--lr-raised);color:var(--lr-ink);padding:.1em .35em;border-radius:3px}
+/* syntax classes of the old pages, darkened for a light background */
+.lr-body .cmd,.lr-body .code-keyword,.lr-body .keyword{color:#0747A6!important}
+.lr-body .ip,.lr-body .t-ip{color:#006644!important}
+.lr-body .comment,.lr-body .code-comment{color:#6B778C!important}
+.lr-body .highlight,.lr-body .hl{color:#974F0C!important;background:none!important}
+.lr-body .highlight-green{color:#006644!important;background:#E3FCEF!important}
+.lr-body .highlight-red{color:#BF2600!important;background:#FFEBE6!important}
+.lr-body [class^="t-"],.lr-body [class*=" t-"]{color:#172B4D}
+/* tables */
+.lr-body table{border-collapse:collapse!important;font-size:14px!important;background:#fff!important;box-shadow:none!important;border-radius:0!important}
+.lr-body th{background:var(--lr-raised)!important;color:var(--lr-ink)!important;font-weight:600!important;border:1px solid var(--lr-line)!important}
+.lr-body td{border:1px solid var(--lr-line)!important;background:#fff!important;color:var(--lr-ink)!important}
+.lr-body .table-wrapper{box-shadow:none!important;border:0!important;background:none!important}
+/* boxes */
+.lr-body .info-box,.lr-body .alert,.lr-body .key-takeaway,.lr-body .flow-box,.lr-body .comparison-box{background:#DEEBFF!important;color:var(--lr-ink)!important;
+  border:0!important;border-left:4px solid #0052CC!important;border-radius:4px!important;box-shadow:none!important}
+.lr-body .info-box *,.lr-body .alert *,.lr-body .key-takeaway *{color:var(--lr-ink)}
+.lr-body .info-box.warning,.lr-body .alert-warning,.lr-body .status-warn{background:#FFFAE6!important;border-left-color:#FF991F!important}
+.lr-body .info-box.success,.lr-body .alert-success,.lr-body .status-ok{background:#E3FCEF!important;border-left-color:#00875A!important}
+.lr-body .info-box.danger,.lr-body .alert-danger{background:#FFEBE6!important;border-left-color:#DE350B!important}
+.lr-body .stat-card{background:#fff!important;border:1px solid var(--lr-line)!important;box-shadow:none!important;color:var(--lr-ink)!important}
+.lr-body .stat-card .value{color:#0052CC!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.lr-body .stat-card .label{color:var(--lr-soft)!important}
+.lr-body .badge{background:var(--lr-raised)!important;color:var(--lr-soft)!important;border:1px solid var(--lr-line)!important}
+.lr-body .tab,.lr-body .verif-tab{background:var(--lr-raised)!important;color:var(--lr-ink)!important;border:1px solid var(--lr-line)!important}
+.lr-body .tab.active,.lr-body .verif-tab.active{background:#fff!important;color:#0052CC!important;border-bottom-color:#fff!important}
+.lr-body .tab-content,.lr-body .verif-tab-content{background:#fff!important;border:1px solid var(--lr-line)!important}
+.lr-body .step-num{background:#0052CC!important;color:#fff!important}
+.lr-body img{max-width:100%;height:auto;cursor:zoom-in}
+.lr-foot{border-top:1px solid var(--lr-line);margin-top:40px;padding:20px 0;color:var(--lr-soft);font-size:12.5px;background:none}
+.lr-foot .disc{margin-top:6px}
+#lr-zoom{position:fixed;inset:0;background:rgba(9,30,66,.82);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:24px}
+#lr-zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:4px}
+@media (max-width:980px){.lr .page{grid-template-columns:1fr;gap:0}.lr .side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--lr-line);padding:16px 0}.lr h1.lr-h1{font-size:25px}}
+</style>
 </head>
-<body>
+<body class="lr">
+<header class="lr-top"><div class="bar">
+  <a class="brand" href="https://enizaksoy.github.io/">Line<b>Rate</b></a>
+  <nav><a href="https://enizaksoy.github.io/#deep-dives">Deep Dives</a><a href="https://enizaksoy.github.io/#field-labs">Field Labs</a><a href="https://enizaksoy.github.io/">Home</a></nav>
+</div></header>
+<div class="page">
+<nav class="side"><div class="lbl">On this page</div><a class="l2" href="#the-problem">The Problem</a><a class="l2" href="#metrics-captured">Metrics Captured</a><a class="l2" href="#architecture">Architecture</a><a class="l2" href="#custom-exporters">Custom Exporters</a><a class="l2" href="#quick-start">Quick Start</a><a class="l3" href="#install-prometheus-and-grafana">Install Prometheus and Grafana</a><a class="l3" href="#deploy-rdma-exporter">Deploy RDMA Exporter</a><a class="l3" href="#deploy-esxi-exporter">Deploy ESXi Exporter</a><a class="l2" href="#key-insights">Key Insights</a></nav>
+<main class="lr-main">
+<div class="crumb">40M+ ECN Packets · 133M+ Pause Frames · Prometheus · Grafana</div>
+<h1 class="lr-h1">Lossless Ethernet Monitoring</h1>
+<p class="lede">Making Invisible Traffic Visible with Prometheus &amp; Grafana</p>
+<div class="lr-body">
 
-<header class="hero">
-    <h1>Lossless Ethernet Monitoring</h1>
-    <p class="subtitle">Making Invisible Traffic Visible with Prometheus & Grafana</p>
-    <div class="badges">
-        <span class="badge">40M+ ECN Packets</span>
-        <span class="badge">133M+ Pause Frames</span>
-        <span class="badge">Prometheus</span>
-        <span class="badge">Grafana</span>
-    </div>
-</header>
+
+
 
 <main class="container">
-    <a href="../index.html" class="back-link">&larr; Back to Portfolio</a>
+    
 
     <section>
-        <h2>The Problem</h2>
+        <h2 id="the-problem">The Problem</h2>
         <p>RDMA networks operate with kernel bypass - traditional monitoring tools are blind to what's happening:</p>
         <ul>
             <li><code>tcpdump</code> shows ~5K packets while RDMA handles 48M+ operations</li>
@@ -67,7 +165,7 @@
     </section>
 
     <section>
-        <h2>Metrics Captured</h2>
+        <h2 id="metrics-captured">Metrics Captured</h2>
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="value">40M+</div>
@@ -89,7 +187,7 @@
     </section>
 
     <section>
-        <h2>Architecture</h2>
+        <h2 id="architecture">Architecture</h2>
         <div class="diagram">┌─────────────────────────────────────────────────────────────┐
 │                    Grafana Dashboards                        │
 │         ECN/CNP Stats | ESXi Pause | Switch PFC              │
@@ -113,7 +211,7 @@
     </section>
 
     <section>
-        <h2>Custom Exporters</h2>
+        <h2 id="custom-exporters">Custom Exporters</h2>
         <table>
             <tr><th>Exporter</th><th>Port</th><th>Metrics Source</th><th>Data Collected</th></tr>
             <tr><td>RDMA Stats</td><td>9103</td><td>rdma statistic show</td><td>ECN/CNP counters from NICs</td></tr>
@@ -123,8 +221,8 @@
     </section>
 
     <section>
-        <h2>Quick Start</h2>
-        <h3>Install Prometheus and Grafana</h3>
+        <h2 id="quick-start">Quick Start</h2>
+        <h3 id="install-prometheus-and-grafana">Install Prometheus and Grafana</h3>
         <pre><code># Install Prometheus
 bash install_prometheus_server1.sh
 
@@ -135,14 +233,14 @@ bash install_grafana_server1.sh
 curl http://localhost:9090
 curl http://localhost:3000</code></pre>
 
-        <h3>Deploy RDMA Exporter</h3>
+        <h3 id="deploy-rdma-exporter">Deploy RDMA Exporter</h3>
         <pre><code># Copy to server
 scp rdma_stats_exporter.py user@server:/opt/
 
 # Run exporter (listens on port 9103)
 python3 /opt/rdma_stats_exporter.py</code></pre>
 
-        <h3>Deploy ESXi Exporter</h3>
+        <h3 id="deploy-esxi-exporter">Deploy ESXi Exporter</h3>
         <pre><code># Requires sshpass
 sudo apt-get install -y sshpass
 
@@ -151,7 +249,7 @@ python3 esxi_stats_exporter.py</code></pre>
     </section>
 
     <section>
-        <h2>Key Insights</h2>
+        <h2 id="key-insights">Key Insights</h2>
         <div class="info-box">
             <ul>
                 <li><strong>ECN marking proves congestion control works</strong> - Without ECN marks, you'd have packet drops</li>
@@ -162,21 +260,30 @@ python3 esxi_stats_exporter.py</code></pre>
         </div>
     </section>
 
-    <div class="author">
-        <h3>Eniz Aksoy</h3>
-        <p>CCIE #23970 | Senior Network Architect | AI/ML Infrastructure</p>
-        <div class="author-links">
-            <a href="https://github.com/Enizaksoy/lossless-ethernet-monitoring" target="_blank">View on GitHub</a>
-            <a href="https://linkedin.com/in/enizaksoy" target="_blank">LinkedIn</a>
-        </div>
-    </div>
+    
 </main>
 
-<footer>
-    <p>&copy; 2026 Eniz Aksoy. CCIE #23970</p>
-    <p><a href="../index.html">Back to Portfolio</a></p>
-</footer>
 
+
+
+
+</div>
+<footer class="lr-foot">Field notes · Eniz Aksoy · <a href="https://enizaksoy.github.io/">enizaksoy.github.io</a>
+<div class="disc">Lab notes for education, written with AI assistance. All commands and outputs are from the author's lab. Lab guide only: not an official vendor procedure.</div></footer>
+</main>
+</div>
 <script data-goatcounter="https://enizaksoy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.side a'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function spy(){var i=0;heads.forEach(function(h,k){if(h&&h.getBoundingClientRect().top<120)i=k;});
+    links.forEach(function(a,k){a.classList.toggle('on',k===i);});}
+  addEventListener('scroll',spy,{passive:true});spy();
+  var z=document.createElement('div');z.id='lr-zoom';z.innerHTML='<img alt="">';document.body.appendChild(z);
+  document.querySelectorAll('.lr-main img').forEach(function(im){im.addEventListener('click',function(){z.firstChild.src=im.src;z.style.display='flex';});});
+  z.onclick=function(){z.style.display='none';};
+})();
+</script>
 </body>
 </html>
